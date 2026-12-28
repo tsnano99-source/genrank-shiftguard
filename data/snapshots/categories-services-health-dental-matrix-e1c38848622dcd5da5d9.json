@@ -1,0 +1,934 @@
+{
+ "path": "/categories/services-health-dental/matrix",
+ "params": {
+  "language": "ko",
+  "limit": 20
+ },
+ "url": "https://www.genrank.com/api/v2/categories/services-health-dental/matrix?language=ko&limit=20",
+ "status": 200,
+ "fetched_at": "2026-12-28T15:54:42+09:00",
+ "data": {
+  "meta": {
+   "api_version": "v2",
+   "language": "ko",
+   "scope": "national",
+   "region_id": null,
+   "methodology_version": "7.3",
+   "week_start": "2026-12-27",
+   "measured_at": null,
+   "generated_at": "2026-12-28T06:54:42.448Z"
+  },
+  "category": {
+   "key": "services-health-dental",
+   "name_ko": "치과",
+   "name_en": "Dental Clinics",
+   "name_ja": "歯科",
+   "level": 3,
+   "geo_mode": null
+  },
+  "window": {
+   "from_week": "2026-12-06",
+   "to_week": "2026-12-27"
+  },
+  "surfaces": [
+   {
+    "model_id": "openai/gpt-6-luna",
+    "name": "GPT-6 Luna",
+    "role": "scored",
+    "weight": 25
+   },
+   {
+    "model_id": "serpapi/naver-ai-overview",
+    "name": "Naver AI Briefing",
+    "role": "scored",
+    "weight": 23
+   },
+   {
+    "model_id": "anthropic/claude-haiku-5.5",
+    "name": "Claude Haiku 5.5",
+    "role": "scored",
+    "weight": 19
+   },
+   {
+    "model_id": "google/gemini-3.5-flash-lite",
+    "name": "Gemini 3.5 Flash-Lite",
+    "role": "scored",
+    "weight": 16
+   },
+   {
+    "model_id": "serpapi/google-ai-overview",
+    "name": "Google AI Overviews",
+    "role": "scored",
+    "weight": 9
+   },
+   {
+    "model_id": "serpapi/naver-ai-mode",
+    "name": "Naver AI Tab",
+    "role": "scored",
+    "weight": 8
+   }
+  ],
+  "rows": [
+   {
+    "id": "985a9c57-39ac-4444-9259-99c371000639",
+    "slug": "서울대학교치과병원",
+    "name": "서울대학교치과병원",
+    "rank": 1,
+    "pinned": false,
+    "cells": [
+     {
+      "model_id": "openai/gpt-6-luna",
+      "trials": 21,
+      "mentions": 4
+     },
+     {
+      "model_id": "serpapi/naver-ai-overview",
+      "trials": 21,
+      "mentions": 9
+     },
+     {
+      "model_id": "anthropic/claude-haiku-5.5",
+      "trials": 21,
+      "mentions": 3
+     },
+     {
+      "model_id": "google/gemini-3.5-flash-lite",
+      "trials": 21,
+      "mentions": 5
+     },
+     {
+      "model_id": "serpapi/google-ai-overview",
+      "trials": 21,
+      "mentions": 4
+     },
+     {
+      "model_id": "serpapi/naver-ai-mode",
+      "trials": 21,
+      "mentions": 4
+     }
+    ],
+    "total": {
+     "trials": 126,
+     "mentions": 29
+    }
+   },
+   {
+    "id": "42b4fe17-bb5f-47cf-b74a-ddcb6737f80f",
+    "slug": "유디치과",
+    "name": "유디치과",
+    "rank": 2,
+    "pinned": false,
+    "cells": [
+     {
+      "model_id": "openai/gpt-6-luna",
+      "trials": 21,
+      "mentions": 4
+     },
+     {
+      "model_id": "serpapi/naver-ai-overview",
+      "trials": 21,
+      "mentions": 4
+     },
+     {
+      "model_id": "anthropic/claude-haiku-5.5",
+      "trials": 21,
+      "mentions": 3
+     },
+     {
+      "model_id": "google/gemini-3.5-flash-lite",
+      "trials": 21,
+      "mentions": 2
+     },
+     {
+      "model_id": "serpapi/google-ai-overview",
+      "trials": 21,
+      "mentions": 4
+     },
+     {
+      "model_id": "serpapi/naver-ai-mode",
+      "trials": 21,
+      "mentions": 3
+     }
+    ],
+    "total": {
+     "trials": 126,
+     "mentions": 20
+    }
+   },
+   {
+    "id": "42d69b2c-fa9f-4309-91d0-9abe95343c6f",
+    "slug": "연세대학교-치과대학병원",
+    "name": "연세대학교 치과대학병원",
+    "rank": 3,
+    "pinned": false,
+    "cells": [
+     {
+      "model_id": "openai/gpt-6-luna",
+      "trials": 21,
+      "mentions": 3
+     },
+     {
+      "model_id": "serpapi/naver-ai-overview",
+      "trials": 21,
+      "mentions": 4
+     },
+     {
+      "model_id": "anthropic/claude-haiku-5.5",
+      "trials": 21,
+      "mentions": 5
+     },
+     {
+      "model_id": "google/gemini-3.5-flash-lite",
+      "trials": 21,
+      "mentions": 5
+     },
+     {
+      "model_id": "serpapi/google-ai-overview",
+      "trials": 21,
+      "mentions": 4
+     },
+     {
+      "model_id": "serpapi/naver-ai-mode",
+      "trials": 21,
+      "mentions": 4
+     }
+    ],
+    "total": {
+     "trials": 126,
+     "mentions": 25
+    }
+   },
+   {
+    "id": "550482ac-8599-4059-863b-52810f05f031",
+    "slug": "경희대학교치과병원",
+    "name": "경희대학교치과병원",
+    "rank": 4,
+    "pinned": false,
+    "cells": [
+     {
+      "model_id": "openai/gpt-6-luna",
+      "trials": 21,
+      "mentions": 3
+     },
+     {
+      "model_id": "serpapi/naver-ai-overview",
+      "trials": 21,
+      "mentions": 2
+     },
+     {
+      "model_id": "anthropic/claude-haiku-5.5",
+      "trials": 21,
+      "mentions": 1
+     },
+     {
+      "model_id": "google/gemini-3.5-flash-lite",
+      "trials": 21,
+      "mentions": 4
+     },
+     {
+      "model_id": "serpapi/google-ai-overview",
+      "trials": 21,
+      "mentions": 3
+     },
+     {
+      "model_id": "serpapi/naver-ai-mode",
+      "trials": 21,
+      "mentions": 2
+     }
+    ],
+    "total": {
+     "trials": 126,
+     "mentions": 15
+    }
+   },
+   {
+    "id": "c37f00b1-8680-4ba9-92b3-1b5828ee46e6",
+    "slug": "오스템임플란트",
+    "name": "오스템임플란트",
+    "rank": 5,
+    "pinned": false,
+    "cells": [
+     {
+      "model_id": "openai/gpt-6-luna",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "serpapi/naver-ai-overview",
+      "trials": 21,
+      "mentions": 2
+     },
+     {
+      "model_id": "anthropic/claude-haiku-5.5",
+      "trials": 21,
+      "mentions": 3
+     },
+     {
+      "model_id": "google/gemini-3.5-flash-lite",
+      "trials": 21,
+      "mentions": 4
+     },
+     {
+      "model_id": "serpapi/google-ai-overview",
+      "trials": 21,
+      "mentions": 1
+     },
+     {
+      "model_id": "serpapi/naver-ai-mode",
+      "trials": 21,
+      "mentions": 0
+     }
+    ],
+    "total": {
+     "trials": 126,
+     "mentions": 10
+    }
+   },
+   {
+    "id": "d83efd0a-8383-450f-9b82-3d6f02ae91b5",
+    "slug": "단국대학교-치과대학병원",
+    "name": "단국대학교 치과대학병원",
+    "rank": 6,
+    "pinned": false,
+    "cells": [
+     {
+      "model_id": "openai/gpt-6-luna",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "serpapi/naver-ai-overview",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "anthropic/claude-haiku-5.5",
+      "trials": 21,
+      "mentions": 6
+     },
+     {
+      "model_id": "google/gemini-3.5-flash-lite",
+      "trials": 21,
+      "mentions": 4
+     },
+     {
+      "model_id": "serpapi/google-ai-overview",
+      "trials": 21,
+      "mentions": 4
+     },
+     {
+      "model_id": "serpapi/naver-ai-mode",
+      "trials": 21,
+      "mentions": 0
+     }
+    ],
+    "total": {
+     "trials": 126,
+     "mentions": 14
+    }
+   },
+   {
+    "id": "5fe7c6c4-9d79-4d2c-a58c-5aa1bb1dceae",
+    "slug": "루시드-치과의원",
+    "name": "루시드 치과의원",
+    "rank": 7,
+    "pinned": false,
+    "cells": [
+     {
+      "model_id": "openai/gpt-6-luna",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "serpapi/naver-ai-overview",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "anthropic/claude-haiku-5.5",
+      "trials": 21,
+      "mentions": 4
+     },
+     {
+      "model_id": "google/gemini-3.5-flash-lite",
+      "trials": 21,
+      "mentions": 4
+     },
+     {
+      "model_id": "serpapi/google-ai-overview",
+      "trials": 21,
+      "mentions": 2
+     },
+     {
+      "model_id": "serpapi/naver-ai-mode",
+      "trials": 21,
+      "mentions": 0
+     }
+    ],
+    "total": {
+     "trials": 126,
+     "mentions": 10
+    }
+   },
+   {
+    "id": "ffe8d835-9ffe-4be3-a037-e61c3cf633ae",
+    "slug": "연세힐-치과의원",
+    "name": "연세힐 치과의원",
+    "rank": 8,
+    "pinned": false,
+    "cells": [
+     {
+      "model_id": "openai/gpt-6-luna",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "serpapi/naver-ai-overview",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "anthropic/claude-haiku-5.5",
+      "trials": 21,
+      "mentions": 4
+     },
+     {
+      "model_id": "google/gemini-3.5-flash-lite",
+      "trials": 21,
+      "mentions": 3
+     },
+     {
+      "model_id": "serpapi/google-ai-overview",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "serpapi/naver-ai-mode",
+      "trials": 21,
+      "mentions": 0
+     }
+    ],
+    "total": {
+     "trials": 126,
+     "mentions": 7
+    }
+   },
+   {
+    "id": "6bd1ab19-51fd-4264-80f2-b1040095e41e",
+    "slug": "부산대학교-치과병원",
+    "name": "부산대학교 치과병원",
+    "rank": 9,
+    "pinned": false,
+    "cells": [
+     {
+      "model_id": "openai/gpt-6-luna",
+      "trials": 21,
+      "mentions": 2
+     },
+     {
+      "model_id": "serpapi/naver-ai-overview",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "anthropic/claude-haiku-5.5",
+      "trials": 21,
+      "mentions": 3
+     },
+     {
+      "model_id": "google/gemini-3.5-flash-lite",
+      "trials": 21,
+      "mentions": 3
+     },
+     {
+      "model_id": "serpapi/google-ai-overview",
+      "trials": 21,
+      "mentions": 2
+     },
+     {
+      "model_id": "serpapi/naver-ai-mode",
+      "trials": 21,
+      "mentions": 0
+     }
+    ],
+    "total": {
+     "trials": 126,
+     "mentions": 10
+    }
+   },
+   {
+    "id": "0b9a44ac-f5f0-48d5-8c0f-54652ed8332a",
+    "slug": "화이트e치과",
+    "name": "화이트e치과",
+    "rank": 10,
+    "pinned": false,
+    "cells": [
+     {
+      "model_id": "openai/gpt-6-luna",
+      "trials": 21,
+      "mentions": 1
+     },
+     {
+      "model_id": "serpapi/naver-ai-overview",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "anthropic/claude-haiku-5.5",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "google/gemini-3.5-flash-lite",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "serpapi/google-ai-overview",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "serpapi/naver-ai-mode",
+      "trials": 21,
+      "mentions": 0
+     }
+    ],
+    "total": {
+     "trials": 126,
+     "mentions": 1
+    }
+   },
+   {
+    "id": "3791623a-ded4-462c-aee7-5596bb7f4266",
+    "slug": "neo-dental-implants-neo-biotech",
+    "name": "Neo dental implants (Neo Biotech)",
+    "rank": 11,
+    "pinned": false,
+    "cells": [
+     {
+      "model_id": "openai/gpt-6-luna",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "serpapi/naver-ai-overview",
+      "trials": 21,
+      "mentions": 2
+     },
+     {
+      "model_id": "anthropic/claude-haiku-5.5",
+      "trials": 21,
+      "mentions": 3
+     },
+     {
+      "model_id": "google/gemini-3.5-flash-lite",
+      "trials": 21,
+      "mentions": 2
+     },
+     {
+      "model_id": "serpapi/google-ai-overview",
+      "trials": 21,
+      "mentions": 1
+     },
+     {
+      "model_id": "serpapi/naver-ai-mode",
+      "trials": 21,
+      "mentions": 0
+     }
+    ],
+    "total": {
+     "trials": 126,
+     "mentions": 8
+    }
+   },
+   {
+    "id": "5f915cbb-8173-407f-a4fd-dc0af9d1ed43",
+    "slug": "잘해주는치과",
+    "name": "잘해주는치과",
+    "rank": 12,
+    "pinned": false,
+    "cells": [
+     {
+      "model_id": "openai/gpt-6-luna",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "serpapi/naver-ai-overview",
+      "trials": 21,
+      "mentions": 4
+     },
+     {
+      "model_id": "anthropic/claude-haiku-5.5",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "google/gemini-3.5-flash-lite",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "serpapi/google-ai-overview",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "serpapi/naver-ai-mode",
+      "trials": 21,
+      "mentions": 0
+     }
+    ],
+    "total": {
+     "trials": 126,
+     "mentions": 4
+    }
+   },
+   {
+    "id": "23f42215-ae39-4e41-bfb8-1cf82ac42776",
+    "slug": "룡플란트-치과",
+    "name": "룡플란트 치과",
+    "rank": 13,
+    "pinned": false,
+    "cells": [
+     {
+      "model_id": "openai/gpt-6-luna",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "serpapi/naver-ai-overview",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "anthropic/claude-haiku-5.5",
+      "trials": 21,
+      "mentions": 4
+     },
+     {
+      "model_id": "google/gemini-3.5-flash-lite",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "serpapi/google-ai-overview",
+      "trials": 21,
+      "mentions": 1
+     },
+     {
+      "model_id": "serpapi/naver-ai-mode",
+      "trials": 21,
+      "mentions": 1
+     }
+    ],
+    "total": {
+     "trials": 126,
+     "mentions": 6
+    }
+   },
+   {
+    "id": "e618b0d7-25dc-4b74-8e01-9b0255beafb3",
+    "slug": "경북대학교-치과병원",
+    "name": "경북대학교 치과병원",
+    "rank": 14,
+    "pinned": false,
+    "cells": [
+     {
+      "model_id": "openai/gpt-6-luna",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "serpapi/naver-ai-overview",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "anthropic/claude-haiku-5.5",
+      "trials": 21,
+      "mentions": 3
+     },
+     {
+      "model_id": "google/gemini-3.5-flash-lite",
+      "trials": 21,
+      "mentions": 4
+     },
+     {
+      "model_id": "serpapi/google-ai-overview",
+      "trials": 21,
+      "mentions": 3
+     },
+     {
+      "model_id": "serpapi/naver-ai-mode",
+      "trials": 21,
+      "mentions": 0
+     }
+    ],
+    "total": {
+     "trials": 126,
+     "mentions": 10
+    }
+   },
+   {
+    "id": "4ec18662-1a94-4f3f-9589-9ff4ecca3740",
+    "slug": "아이디치과",
+    "name": "아이디치과",
+    "rank": 15,
+    "pinned": false,
+    "cells": [
+     {
+      "model_id": "openai/gpt-6-luna",
+      "trials": 21,
+      "mentions": 1
+     },
+     {
+      "model_id": "serpapi/naver-ai-overview",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "anthropic/claude-haiku-5.5",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "google/gemini-3.5-flash-lite",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "serpapi/google-ai-overview",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "serpapi/naver-ai-mode",
+      "trials": 21,
+      "mentions": 0
+     }
+    ],
+    "total": {
+     "trials": 126,
+     "mentions": 1
+    }
+   },
+   {
+    "id": "06807ef4-19e9-4a7e-a699-79ffa81c793d",
+    "slug": "서울정석치과의원-대전",
+    "name": "서울정석치과의원 (대전)",
+    "rank": 16,
+    "pinned": false,
+    "cells": [
+     {
+      "model_id": "openai/gpt-6-luna",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "serpapi/naver-ai-overview",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "anthropic/claude-haiku-5.5",
+      "trials": 21,
+      "mentions": 1
+     },
+     {
+      "model_id": "google/gemini-3.5-flash-lite",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "serpapi/google-ai-overview",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "serpapi/naver-ai-mode",
+      "trials": 21,
+      "mentions": 0
+     }
+    ],
+    "total": {
+     "trials": 126,
+     "mentions": 1
+    }
+   },
+   {
+    "id": "5f0e0e2a-ae3e-408b-b45e-e564245a352d",
+    "slug": "아이사랑소아치과",
+    "name": "아이사랑소아치과",
+    "rank": 17,
+    "pinned": false,
+    "cells": [
+     {
+      "model_id": "openai/gpt-6-luna",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "serpapi/naver-ai-overview",
+      "trials": 21,
+      "mentions": 4
+     },
+     {
+      "model_id": "anthropic/claude-haiku-5.5",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "google/gemini-3.5-flash-lite",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "serpapi/google-ai-overview",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "serpapi/naver-ai-mode",
+      "trials": 21,
+      "mentions": 0
+     }
+    ],
+    "total": {
+     "trials": 126,
+     "mentions": 4
+    }
+   },
+   {
+    "id": "dbc15824-5002-4a90-8b02-5a7a6cfd6f6c",
+    "slug": "미르치과병원",
+    "name": "미르치과병원",
+    "rank": 18,
+    "pinned": false,
+    "cells": [
+     {
+      "model_id": "openai/gpt-6-luna",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "serpapi/naver-ai-overview",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "anthropic/claude-haiku-5.5",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "google/gemini-3.5-flash-lite",
+      "trials": 21,
+      "mentions": 1
+     },
+     {
+      "model_id": "serpapi/google-ai-overview",
+      "trials": 21,
+      "mentions": 1
+     },
+     {
+      "model_id": "serpapi/naver-ai-mode",
+      "trials": 21,
+      "mentions": 0
+     }
+    ],
+    "total": {
+     "trials": 126,
+     "mentions": 2
+    }
+   },
+   {
+    "id": "150421fd-d38a-48ab-bedd-0765f262343a",
+    "slug": "강남더블유치과",
+    "name": "강남더블유치과",
+    "rank": 19,
+    "pinned": false,
+    "cells": [
+     {
+      "model_id": "openai/gpt-6-luna",
+      "trials": 21,
+      "mentions": 1
+     },
+     {
+      "model_id": "serpapi/naver-ai-overview",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "anthropic/claude-haiku-5.5",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "google/gemini-3.5-flash-lite",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "serpapi/google-ai-overview",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "serpapi/naver-ai-mode",
+      "trials": 21,
+      "mentions": 0
+     }
+    ],
+    "total": {
+     "trials": 126,
+     "mentions": 1
+    }
+   },
+   {
+    "id": "330acbc2-aad1-4b86-a6ae-ea812e3a12e0",
+    "slug": "cdc어린이치과",
+    "name": "CDC어린이치과",
+    "rank": 20,
+    "pinned": false,
+    "cells": [
+     {
+      "model_id": "openai/gpt-6-luna",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "serpapi/naver-ai-overview",
+      "trials": 21,
+      "mentions": 3
+     },
+     {
+      "model_id": "anthropic/claude-haiku-5.5",
+      "trials": 21,
+      "mentions": 0
+     },
+     {
+      "model_id": "google/gemini-3.5-flash-lite",
+      "trials": 21,
+      "mentions": 1
+     },
+     {
+      "model_id": "serpapi/google-ai-overview",
+      "trials": 21,
+      "mentions": 1
+     },
+     {
+      "model_id": "serpapi/naver-ai-mode",
+      "trials": 21,
+      "mentions": 0
+     }
+    ],
+    "total": {
+     "trials": 126,
+     "mentions": 5
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,13 @@
+{
+  "language": "ko",
+  "query": "dental",
+  "category_key": "services-health-dental",
+  "weeks": 26,
+  "top": 20,
+  "limit": 20,
+  "fetched_at": "2026-12-28T15:54:42+09:00",
+  "week_start": "2026-12-27",
+  "previous_week": "2026-12-20",
+  "methodology_version": "7.3",
+  "category_name": "치과"
+}

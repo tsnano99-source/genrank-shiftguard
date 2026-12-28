@@ -1,0 +1,22 @@
+{
+  "command": "python3 -m shiftguard_core.fetch_snapshots --query software-ecommerce-shopping --language ko --weeks 26 --top 20 --limit 20",
+  "executed_at": "2026-12-28T16:42:26+09:00",
+  "category_key": "software-ecommerce-shopping",
+  "endpoints": [
+    "/categories?language=ko&q=software-ecommerce-shopping",
+    "/categories/software-ecommerce-shopping/history?language=ko&weeks=26&top=20",
+    "/categories/software-ecommerce-shopping/rankings?language=ko&limit=20",
+    "/categories/software-ecommerce-shopping/matrix?language=ko&limit=20"
+  ],
+  "stats": {
+    "cache_hits": 0,
+    "snapshot_hits": 0,
+    "cache_misses": 4,
+    "network_requests": 4,
+    "rate_guard_rejections": 0,
+    "network_seconds": 2.129,
+    "total_requests": 4,
+    "hit_rate": 0.0
+  },
+  "note": "이 실행 1회의 실제 관측값(네트워크 0회면 캐시/스냅샷 적중). 키·헤더는 기록하지 않는다."
+}

@@ -1,0 +1,61 @@
+{
+ "path": "/categories",
+ "params": {
+  "language": "ko",
+  "q": "software-ecommerce-shopping"
+ },
+ "url": "https://www.genrank.com/api/v2/categories?language=ko&q=software-ecommerce-shopping",
+ "status": 200,
+ "fetched_at": "2026-12-28T16:42:25+09:00",
+ "data": {
+  "meta": {
+   "api_version": "v2",
+   "language": "ko",
+   "scope": "national",
+   "region_id": null,
+   "methodology_version": "7.3",
+   "week_start": null,
+   "measured_at": null,
+   "generated_at": "2026-12-28T07:42:24.982Z"
+  },
+  "total": 1,
+  "categories": [
+   {
+    "key": "software-ecommerce-shopping",
+    "name_ko": "쇼핑 앱 및 오픈마켓",
+    "name_en": "Shopping Apps & Marketplaces",
+    "name_ja": "通販サイト・ショッピングアプリ",
+    "level": 3,
+    "geo_mode": null,
+    "parent_key": "software-ecommerce",
+    "questions": 10,
+    "regional_questions": 0,
+    "brands": 222,
+    "leaders": [
+     {
+      "id": "a312e8a9-4880-4b92-a68d-1a26cd068ac4",
+      "slug": "쿠팡",
+      "name": "쿠팡",
+      "score": 223.099
+     },
+     {
+      "id": "6f12f975-a464-4a94-b039-18c464664e76",
+      "slug": "무신사",
+      "name": "무신사",
+      "score": 155.6217
+     },
+     {
+      "id": "56f43fa5-ebc4-4499-99c2-15cd70b98839",
+      "slug": "알리익스프레스",
+      "name": "알리익스프레스",
+      "score": 138.9692
+     }
+    ],
+    "match": {
+     "kind": "exact",
+     "score": 1
+    }
+   }
+  ]
+ }
+}

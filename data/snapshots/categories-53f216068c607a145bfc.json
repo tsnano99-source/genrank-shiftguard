@@ -1,0 +1,97 @@
+{
+ "path": "/categories",
+ "params": {
+  "language": "ko",
+  "q": "dental"
+ },
+ "url": "https://www.genrank.com/api/v2/categories?language=ko&q=dental",
+ "status": 200,
+ "fetched_at": "2026-12-28T15:54:41+09:00",
+ "data": {
+  "meta": {
+   "api_version": "v2",
+   "language": "ko",
+   "scope": "national",
+   "region_id": null,
+   "methodology_version": "7.3",
+   "week_start": null,
+   "measured_at": null,
+   "generated_at": "2026-12-28T06:54:40.957Z"
+  },
+  "total": 2,
+  "categories": [
+   {
+    "key": "services-health-dental",
+    "name_ko": "치과",
+    "name_en": "Dental Clinics",
+    "name_ja": "歯科",
+    "level": 3,
+    "geo_mode": null,
+    "parent_key": "services-health",
+    "questions": 6,
+    "regional_questions": 73,
+    "brands": 254,
+    "leaders": [
+     {
+      "id": "985a9c57-39ac-4444-9259-99c371000639",
+      "slug": "서울대학교치과병원",
+      "name": "서울대학교치과병원",
+      "score": 113.3923
+     },
+     {
+      "id": "42b4fe17-bb5f-47cf-b74a-ddcb6737f80f",
+      "slug": "유디치과",
+      "name": "유디치과",
+      "score": 89.4548
+     },
+     {
+      "id": "42d69b2c-fa9f-4309-91d0-9abe95343c6f",
+      "slug": "연세대학교-치과대학병원",
+      "name": "연세대학교 치과대학병원",
+      "score": 84.9734
+     }
+    ],
+    "match": {
+     "kind": "name",
+     "score": 0.8
+    }
+   },
+   {
+    "key": "services-health-implant",
+    "name_ko": "임플란트",
+    "name_en": "Dental Implants",
+    "name_ja": "インプラント",
+    "level": 3,
+    "geo_mode": null,
+    "parent_key": "services-health",
+    "questions": 4,
+    "regional_questions": 0,
+    "brands": 144,
+    "leaders": [
+     {
+      "id": "39b69252-ba7d-4db5-b993-6ceb4814f472",
+      "slug": "하루플란트치과",
+      "name": "하루플란트치과",
+      "score": 89.641
+     },
+     {
+      "id": "c37f00b1-8680-4ba9-92b3-1b5828ee46e6",
+      "slug": "오스템임플란트",
+      "name": "오스템임플란트",
+      "score": 85.7596
+     },
+     {
+      "id": "ffe8d835-9ffe-4be3-a037-e61c3cf633ae",
+      "slug": "연세힐-치과의원",
+      "name": "연세힐 치과의원",
+      "score": 68.8146
+     }
+    ],
+    "match": {
+     "kind": "name",
+     "score": 0.8
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,29 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# local API cache (never shipped; data/snapshots holds the public snapshots)
+cache/
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# .NET / WPF
+bin/
+obj/
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

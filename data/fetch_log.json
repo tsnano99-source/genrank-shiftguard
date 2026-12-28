@@ -1,0 +1,22 @@
+{
+  "command": "python3 -m shiftguard_core.fetch_snapshots --query dental --weeks 26 --top 20 --limit 20",
+  "executed_at": "2026-12-28T15:54:42+09:00",
+  "category_key": "services-health-dental",
+  "endpoints": [
+    "/categories?language=ko&q=dental",
+    "/categories/services-health-dental/history?language=ko&weeks=26&top=20",
+    "/categories/services-health-dental/rankings?language=ko&limit=20",
+    "/categories/services-health-dental/matrix?language=ko&limit=20"
+  ],
+  "stats": {
+    "cache_hits": 0,
+    "snapshot_hits": 0,
+    "cache_misses": 4,
+    "network_requests": 4,
+    "rate_guard_rejections": 0,
+    "network_seconds": 4.318,
+    "total_requests": 4,
+    "hit_rate": 0.0
+  },
+  "note": "1차(치과) 수집 1회 실행의 실제 관측값(4회). 같은 날 2번째 카테고리 수집 4회는 data/fetch_log_second_category.json에 기록했으며(이 날 누적 8회), 이후 백테스트는 캐시/스냅샷만 사용한다."
+}

@@ -1,0 +1,1231 @@
+{
+  "generated_at": "2026-12-28T16:46:20+09:00",
+  "source": "GenRank.com",
+  "source_attribution": "출처: GenRank.com",
+  "methodology_version": "7.3",
+  "week_start": "2026-12-27",
+  "previous_week": "2026-12-20",
+  "category": {
+    "key": "services-health-dental",
+    "name": "치과",
+    "name_en": "Dental Clinics",
+    "language": "ko",
+    "public_url": "https://www.genrank.com/ko-kr/c/services-health-dental",
+    "total_ranked_brands": 254
+  },
+  "config": {
+    "baseline_delta_threshold": 2,
+    "robust_z_threshold": 3.5,
+    "min_history_samples": 4,
+    "wilson_confidence": 0.95,
+    "wilson_z": 1.959963984540054,
+    "mad_scale": 0.6745,
+    "default_wilson_missing_policy": "abstain",
+    "outcome_horizon": "next compatible edition (1 week)"
+  },
+  "coverage": {
+    "weeks_total": 11,
+    "weeks_with_declared_version": 10,
+    "weeks": [
+      {
+        "week_start": "2026-10-18",
+        "methodology_version": null
+      },
+      {
+        "week_start": "2026-10-25",
+        "methodology_version": "4.0"
+      },
+      {
+        "week_start": "2026-11-01",
+        "methodology_version": "4.2"
+      },
+      {
+        "week_start": "2026-11-08",
+        "methodology_version": "4.2"
+      },
+      {
+        "week_start": "2026-11-15",
+        "methodology_version": "4.3"
+      },
+      {
+        "week_start": "2026-11-22",
+        "methodology_version": "4.3"
+      },
+      {
+        "week_start": "2026-11-29",
+        "methodology_version": "4.3"
+      },
+      {
+        "week_start": "2026-12-06",
+        "methodology_version": "7.0"
+      },
+      {
+        "week_start": "2026-12-13",
+        "methodology_version": "7.1"
+      },
+      {
+        "week_start": "2026-12-20",
+        "methodology_version": "7.2"
+      },
+      {
+        "week_start": "2026-12-27",
+        "methodology_version": "7.3"
+      }
+    ],
+    "transitions_total": 10,
+    "transitions_comparable": 8,
+    "events_total": 305,
+    "baseline_alarms": 220,
+    "baseline_alarm_rate": 0.7213,
+    "labeled_alarms": 160,
+    "mad_evaluable_alarms": 104,
+    "mad_passed_alarms": 22,
+    "wilson_self_available_alarms": 56,
+    "wilson_rival_available_alarms": 52,
+    "wilson_both_available_alarms": 20,
+    "wilson_checked_after_mad_alarms": 2,
+    "wilson_disjoint_alarms": 0,
+    "wilson_overlap_alarms": 2
+  },
+  "matrix": {
+    "window": {
+      "from_week": "2026-12-06",
+      "to_week": "2026-12-27"
+    },
+    "surfaces": [
+      {
+        "model_id": "openai/gpt-6-luna",
+        "name": "GPT-6 Luna",
+        "weight": 25,
+        "role": "scored"
+      },
+      {
+        "model_id": "serpapi/naver-ai-overview",
+        "name": "Naver AI Briefing",
+        "weight": 23,
+        "role": "scored"
+      },
+      {
+        "model_id": "anthropic/claude-haiku-5.5",
+        "name": "Claude Haiku 5.5",
+        "weight": 19,
+        "role": "scored"
+      },
+      {
+        "model_id": "google/gemini-3.5-flash-lite",
+        "name": "Gemini 3.5 Flash-Lite",
+        "weight": 16,
+        "role": "scored"
+      },
+      {
+        "model_id": "serpapi/google-ai-overview",
+        "name": "Google AI Overviews",
+        "weight": 9,
+        "role": "scored"
+      },
+      {
+        "model_id": "serpapi/naver-ai-mode",
+        "name": "Naver AI Tab",
+        "weight": 8,
+        "role": "scored"
+      }
+    ],
+    "rows": 20,
+    "trials_per_row": 126
+  },
+  "metrics": {
+    "baseline_delta2": {
+      "alarms_total": 220,
+      "signals_fired": 220,
+      "insufficient_sample": 0,
+      "alarm_reduction_rate": 0.0,
+      "labeled_alarms": 160,
+      "labeled_signals_fired": 160,
+      "persistent_total": 120,
+      "reversed_total": 40,
+      "fired_persistent": 120,
+      "fired_reversed": 40,
+      "missed_persistent": 0,
+      "suppressed_reversed": 0,
+      "false_alarm_rate": {
+        "count": 40,
+        "total": 160,
+        "rate": 0.25,
+        "ci95": [
+          0.1893,
+          0.3224
+        ]
+      },
+      "precision": {
+        "count": 120,
+        "total": 160,
+        "rate": 0.75,
+        "ci95": [
+          0.6776,
+          0.8107
+        ]
+      },
+      "recall": {
+        "count": 120,
+        "total": 120,
+        "rate": 1.0,
+        "ci95": [
+          0.969,
+          1.0
+        ]
+      },
+      "reversal_suppression_rate": {
+        "count": 0,
+        "total": 40,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.0876
+        ]
+      },
+      "persistent_loss_rate": {
+        "count": 0,
+        "total": 120,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.031
+        ]
+      },
+      "false_alarm_reduction_relative": 0.0,
+      "false_alarm_reduction_count": 0.0,
+      "confusion": {
+        "tp": 120,
+        "fp": 40,
+        "fn": 0,
+        "tn": 0
+      }
+    },
+    "mad_only": {
+      "alarms_total": 220,
+      "signals_fired": 22,
+      "insufficient_sample": 116,
+      "alarm_reduction_rate": 0.9,
+      "labeled_alarms": 160,
+      "labeled_signals_fired": 11,
+      "persistent_total": 120,
+      "reversed_total": 40,
+      "fired_persistent": 10,
+      "fired_reversed": 1,
+      "missed_persistent": 110,
+      "suppressed_reversed": 39,
+      "false_alarm_rate": {
+        "count": 1,
+        "total": 11,
+        "rate": 0.0909,
+        "ci95": [
+          0.0162,
+          0.3774
+        ]
+      },
+      "precision": {
+        "count": 10,
+        "total": 11,
+        "rate": 0.9091,
+        "ci95": [
+          0.6226,
+          0.9838
+        ]
+      },
+      "recall": {
+        "count": 10,
+        "total": 120,
+        "rate": 0.0833,
+        "ci95": [
+          0.0459,
+          0.1466
+        ]
+      },
+      "reversal_suppression_rate": {
+        "count": 39,
+        "total": 40,
+        "rate": 0.975,
+        "ci95": [
+          0.8712,
+          0.9956
+        ]
+      },
+      "persistent_loss_rate": {
+        "count": 110,
+        "total": 120,
+        "rate": 0.9167,
+        "ci95": [
+          0.8534,
+          0.9541
+        ]
+      },
+      "false_alarm_reduction_relative": 0.6364,
+      "false_alarm_reduction_count": 0.975,
+      "confusion": {
+        "tp": 10,
+        "fp": 1,
+        "fn": 110,
+        "tn": 39
+      }
+    },
+    "wilson_only_strict": {
+      "alarms_total": 220,
+      "signals_fired": 0,
+      "insufficient_sample": 200,
+      "alarm_reduction_rate": 1.0,
+      "labeled_alarms": 160,
+      "labeled_signals_fired": 0,
+      "persistent_total": 120,
+      "reversed_total": 40,
+      "fired_persistent": 0,
+      "fired_reversed": 0,
+      "missed_persistent": 120,
+      "suppressed_reversed": 40,
+      "false_alarm_rate": null,
+      "precision": null,
+      "recall": {
+        "count": 0,
+        "total": 120,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.031
+        ]
+      },
+      "reversal_suppression_rate": {
+        "count": 40,
+        "total": 40,
+        "rate": 1.0,
+        "ci95": [
+          0.9124,
+          1.0
+        ]
+      },
+      "persistent_loss_rate": {
+        "count": 120,
+        "total": 120,
+        "rate": 1.0,
+        "ci95": [
+          0.969,
+          1.0
+        ]
+      },
+      "false_alarm_reduction_relative": null,
+      "false_alarm_reduction_count": 1.0,
+      "confusion": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 120,
+        "tn": 40
+      }
+    },
+    "combined_default": {
+      "alarms_total": 220,
+      "signals_fired": 20,
+      "insufficient_sample": 116,
+      "alarm_reduction_rate": 0.9091,
+      "labeled_alarms": 160,
+      "labeled_signals_fired": 9,
+      "persistent_total": 120,
+      "reversed_total": 40,
+      "fired_persistent": 8,
+      "fired_reversed": 1,
+      "missed_persistent": 112,
+      "suppressed_reversed": 39,
+      "false_alarm_rate": {
+        "count": 1,
+        "total": 9,
+        "rate": 0.1111,
+        "ci95": [
+          0.0199,
+          0.435
+        ]
+      },
+      "precision": {
+        "count": 8,
+        "total": 9,
+        "rate": 0.8889,
+        "ci95": [
+          0.565,
+          0.9801
+        ]
+      },
+      "recall": {
+        "count": 8,
+        "total": 120,
+        "rate": 0.0667,
+        "ci95": [
+          0.0342,
+          0.1261
+        ]
+      },
+      "reversal_suppression_rate": {
+        "count": 39,
+        "total": 40,
+        "rate": 0.975,
+        "ci95": [
+          0.8712,
+          0.9956
+        ]
+      },
+      "persistent_loss_rate": {
+        "count": 112,
+        "total": 120,
+        "rate": 0.9333,
+        "ci95": [
+          0.8739,
+          0.9658
+        ]
+      },
+      "false_alarm_reduction_relative": 0.5556,
+      "false_alarm_reduction_count": 0.975,
+      "confusion": {
+        "tp": 8,
+        "fp": 1,
+        "fn": 112,
+        "tn": 39
+      }
+    },
+    "combined_strict": {
+      "alarms_total": 220,
+      "signals_fired": 0,
+      "insufficient_sample": 136,
+      "alarm_reduction_rate": 1.0,
+      "labeled_alarms": 160,
+      "labeled_signals_fired": 0,
+      "persistent_total": 120,
+      "reversed_total": 40,
+      "fired_persistent": 0,
+      "fired_reversed": 0,
+      "missed_persistent": 120,
+      "suppressed_reversed": 40,
+      "false_alarm_rate": null,
+      "precision": null,
+      "recall": {
+        "count": 0,
+        "total": 120,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.031
+        ]
+      },
+      "reversal_suppression_rate": {
+        "count": 40,
+        "total": 40,
+        "rate": 1.0,
+        "ci95": [
+          0.9124,
+          1.0
+        ]
+      },
+      "persistent_loss_rate": {
+        "count": 120,
+        "total": 120,
+        "rate": 1.0,
+        "ci95": [
+          0.969,
+          1.0
+        ]
+      },
+      "false_alarm_reduction_relative": null,
+      "false_alarm_reduction_count": 1.0,
+      "confusion": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 120,
+        "tn": 40
+      }
+    }
+  },
+  "wilson_gate_analysis": {
+    "mad_only_signals": {
+      "count": 22,
+      "labeled": 11,
+      "reversed": 1,
+      "persistent": 10
+    },
+    "wilson_blocked": {
+      "count": 2,
+      "labeled": 2,
+      "reversed": 0,
+      "persistent": 2
+    },
+    "wilson_confirmed_disjoint": {
+      "count": 0,
+      "labeled": 0,
+      "reversed": 0,
+      "persistent": 0
+    },
+    "wilson_abstained_missing_interval": {
+      "count": 20,
+      "labeled": 9,
+      "reversed": 1,
+      "persistent": 8
+    },
+    "details": [
+      {
+        "decision": "blocked_by_wilson_overlap",
+        "category_key": "services-health-dental",
+        "week_start": "2026-11-22",
+        "brand": "Neo dental implants (Neo Biotech)",
+        "slug": "neo-dental-implants-neo-biotech",
+        "delta_rank": 4,
+        "outcome": "persisted",
+        "wilson_self": {
+          "k": 8,
+          "n": 126,
+          "point": 0.063492,
+          "lower": 0.032521,
+          "upper": 0.120292,
+          "z": 1.959963984540054
+        },
+        "wilson_rival": {
+          "k": 7,
+          "n": 126,
+          "point": 0.055556,
+          "lower": 0.027169,
+          "upper": 0.110241,
+          "z": 1.959963984540054
+        }
+      },
+      {
+        "decision": "blocked_by_wilson_overlap",
+        "category_key": "services-health-dental",
+        "week_start": "2026-12-20",
+        "brand": "부산대학교 치과병원",
+        "slug": "부산대학교-치과병원",
+        "delta_rank": -3,
+        "outcome": "persisted",
+        "wilson_self": {
+          "k": 10,
+          "n": 126,
+          "point": 0.079365,
+          "lower": 0.043679,
+          "upper": 0.139941,
+          "z": 1.959963984540054
+        },
+        "wilson_rival": {
+          "k": 10,
+          "n": 126,
+          "point": 0.079365,
+          "lower": 0.043679,
+          "upper": 0.139941,
+          "z": 1.959963984540054
+        }
+      }
+    ]
+  },
+  "spearman_by_transition": [
+    {
+      "week_start": "2026-11-01",
+      "entities": 38,
+      "spearman_rho": 0.6984
+    },
+    {
+      "week_start": "2026-11-08",
+      "entities": 44,
+      "spearman_rho": 0.7111
+    },
+    {
+      "week_start": "2026-11-15",
+      "entities": 44,
+      "spearman_rho": 0.5385
+    },
+    {
+      "week_start": "2026-11-22",
+      "entities": 37,
+      "spearman_rho": 0.8355
+    },
+    {
+      "week_start": "2026-11-29",
+      "entities": 36,
+      "spearman_rho": 0.9686
+    },
+    {
+      "week_start": "2026-12-13",
+      "entities": 36,
+      "spearman_rho": 0.9763
+    },
+    {
+      "week_start": "2026-12-20",
+      "entities": 36,
+      "spearman_rho": 0.9629
+    },
+    {
+      "week_start": "2026-12-27",
+      "entities": 34,
+      "spearman_rho": 0.9688
+    }
+  ],
+  "transitions": [
+    {
+      "previous_week": "2026-10-18",
+      "week_start": "2026-10-25",
+      "methodology_previous": null,
+      "methodology_current": "4.0",
+      "comparable": false,
+      "break_reason": "methodology_version_missing",
+      "events": 0,
+      "baseline_alarms": 0,
+      "labeled_alarms": 0,
+      "reversed_alarms": 0
+    },
+    {
+      "previous_week": "2026-10-25",
+      "week_start": "2026-11-01",
+      "methodology_previous": "4.0",
+      "methodology_current": "4.2",
+      "comparable": true,
+      "break_reason": null,
+      "events": 38,
+      "baseline_alarms": 31,
+      "labeled_alarms": 31,
+      "reversed_alarms": 9
+    },
+    {
+      "previous_week": "2026-11-01",
+      "week_start": "2026-11-08",
+      "methodology_previous": "4.2",
+      "methodology_current": "4.2",
+      "comparable": true,
+      "break_reason": null,
+      "events": 44,
+      "baseline_alarms": 36,
+      "labeled_alarms": 36,
+      "reversed_alarms": 12
+    },
+    {
+      "previous_week": "2026-11-08",
+      "week_start": "2026-11-15",
+      "methodology_previous": "4.2",
+      "methodology_current": "4.3",
+      "comparable": true,
+      "break_reason": null,
+      "events": 44,
+      "baseline_alarms": 37,
+      "labeled_alarms": 28,
+      "reversed_alarms": 4
+    },
+    {
+      "previous_week": "2026-11-15",
+      "week_start": "2026-11-22",
+      "methodology_previous": "4.3",
+      "methodology_current": "4.3",
+      "comparable": true,
+      "break_reason": null,
+      "events": 37,
+      "baseline_alarms": 28,
+      "labeled_alarms": 27,
+      "reversed_alarms": 3
+    },
+    {
+      "previous_week": "2026-11-22",
+      "week_start": "2026-11-29",
+      "methodology_previous": "4.3",
+      "methodology_current": "4.3",
+      "comparable": true,
+      "break_reason": null,
+      "events": 36,
+      "baseline_alarms": 21,
+      "labeled_alarms": 0,
+      "reversed_alarms": 0
+    },
+    {
+      "previous_week": "2026-11-29",
+      "week_start": "2026-12-06",
+      "methodology_previous": "4.3",
+      "methodology_current": "7.0",
+      "comparable": false,
+      "break_reason": "major_methodology_change:4->7",
+      "events": 0,
+      "baseline_alarms": 0,
+      "labeled_alarms": 0,
+      "reversed_alarms": 0
+    },
+    {
+      "previous_week": "2026-12-06",
+      "week_start": "2026-12-13",
+      "methodology_previous": "7.0",
+      "methodology_current": "7.1",
+      "comparable": true,
+      "break_reason": null,
+      "events": 36,
+      "baseline_alarms": 17,
+      "labeled_alarms": 16,
+      "reversed_alarms": 4
+    },
+    {
+      "previous_week": "2026-12-13",
+      "week_start": "2026-12-20",
+      "methodology_previous": "7.1",
+      "methodology_current": "7.2",
+      "comparable": true,
+      "break_reason": null,
+      "events": 36,
+      "baseline_alarms": 24,
+      "labeled_alarms": 22,
+      "reversed_alarms": 8
+    },
+    {
+      "previous_week": "2026-12-20",
+      "week_start": "2026-12-27",
+      "methodology_previous": "7.2",
+      "methodology_current": "7.3",
+      "comparable": true,
+      "break_reason": null,
+      "events": 34,
+      "baseline_alarms": 26,
+      "labeled_alarms": 0,
+      "reversed_alarms": 0
+    }
+  ],
+  "latest_edition_view": {
+    "week_start": "2026-12-27",
+    "previous_week": "2026-12-20",
+    "methodology_version": "7.3",
+    "rows": 20,
+    "label_counts": {
+      "SIGNAL": 0,
+      "NOISE": 15,
+      "INSUFFICIENT_SAMPLE": 5
+    },
+    "items": [
+      {
+        "rank": 1,
+        "previous_rank": 1,
+        "name": "서울대학교치과병원",
+        "slug": "서울대학교치과병원",
+        "score": 113.3923,
+        "delta_rank": 0,
+        "label": "NOISE",
+        "robust_z": null,
+        "robust_status": null,
+        "wilson_self": null,
+        "wilson_separated": null,
+        "reasons": [
+          "delta_below_baseline_threshold"
+        ],
+        "public_url": "https://www.genrank.com/ko-kr/e/서울대학교치과병원"
+      },
+      {
+        "rank": 2,
+        "previous_rank": 2,
+        "name": "유디치과",
+        "slug": "유디치과",
+        "score": 89.4548,
+        "delta_rank": 0,
+        "label": "NOISE",
+        "robust_z": null,
+        "robust_status": null,
+        "wilson_self": null,
+        "wilson_separated": null,
+        "reasons": [
+          "delta_below_baseline_threshold"
+        ],
+        "public_url": "https://www.genrank.com/ko-kr/e/유디치과"
+      },
+      {
+        "rank": 3,
+        "previous_rank": 3,
+        "name": "연세대학교 치과대학병원",
+        "slug": "연세대학교-치과대학병원",
+        "score": 84.9734,
+        "delta_rank": 0,
+        "label": "NOISE",
+        "robust_z": null,
+        "robust_status": null,
+        "wilson_self": null,
+        "wilson_separated": null,
+        "reasons": [
+          "delta_below_baseline_threshold"
+        ],
+        "public_url": "https://www.genrank.com/ko-kr/e/연세대학교-치과대학병원"
+      },
+      {
+        "rank": 4,
+        "previous_rank": 4,
+        "name": "경희대학교치과병원",
+        "slug": "경희대학교치과병원",
+        "score": 41.5668,
+        "delta_rank": 0,
+        "label": "NOISE",
+        "robust_z": null,
+        "robust_status": null,
+        "wilson_self": null,
+        "wilson_separated": null,
+        "reasons": [
+          "delta_below_baseline_threshold"
+        ],
+        "public_url": "https://www.genrank.com/ko-kr/e/경희대학교치과병원"
+      },
+      {
+        "rank": 5,
+        "previous_rank": 6,
+        "name": "오스템임플란트",
+        "slug": "오스템임플란트",
+        "score": 40.9765,
+        "delta_rank": 1,
+        "label": "NOISE",
+        "robust_z": null,
+        "robust_status": null,
+        "wilson_self": null,
+        "wilson_separated": null,
+        "reasons": [
+          "delta_below_baseline_threshold"
+        ],
+        "public_url": "https://www.genrank.com/ko-kr/e/오스템임플란트"
+      },
+      {
+        "rank": 6,
+        "previous_rank": 11,
+        "name": "단국대학교 치과대학병원",
+        "slug": "단국대학교-치과대학병원",
+        "score": 38.1926,
+        "delta_rank": 5,
+        "label": "NOISE",
+        "robust_z": -1.686,
+        "robust_status": "ok",
+        "wilson_self": {
+          "k": 14,
+          "n": 126,
+          "point": 0.111111,
+          "lower": 0.06735,
+          "upper": 0.177884,
+          "z": 1.959963984540054
+        },
+        "wilson_separated": null,
+        "reasons": [
+          "robust_z_below_threshold:3.5"
+        ],
+        "public_url": "https://www.genrank.com/ko-kr/e/단국대학교-치과대학병원"
+      },
+      {
+        "rank": 7,
+        "previous_rank": 5,
+        "name": "루시드 치과의원",
+        "slug": "루시드-치과의원",
+        "score": 31.6805,
+        "delta_rank": -2,
+        "label": "NOISE",
+        "robust_z": 0.0,
+        "robust_status": "ok",
+        "wilson_self": {
+          "k": 10,
+          "n": 126,
+          "point": 0.079365,
+          "lower": 0.043679,
+          "upper": 0.139941,
+          "z": 1.959963984540054
+        },
+        "wilson_separated": null,
+        "reasons": [
+          "robust_z_below_threshold:3.5"
+        ],
+        "public_url": "https://www.genrank.com/ko-kr/e/루시드-치과의원"
+      },
+      {
+        "rank": 8,
+        "previous_rank": 7,
+        "name": "연세힐 치과의원",
+        "slug": "연세힐-치과의원",
+        "score": 29.3544,
+        "delta_rank": -1,
+        "label": "NOISE",
+        "robust_z": null,
+        "robust_status": null,
+        "wilson_self": null,
+        "wilson_separated": null,
+        "reasons": [
+          "delta_below_baseline_threshold"
+        ],
+        "public_url": "https://www.genrank.com/ko-kr/e/연세힐-치과의원"
+      },
+      {
+        "rank": 9,
+        "previous_rank": 8,
+        "name": "부산대학교 치과병원",
+        "slug": "부산대학교-치과병원",
+        "score": 25.742,
+        "delta_rank": -1,
+        "label": "NOISE",
+        "robust_z": null,
+        "robust_status": null,
+        "wilson_self": null,
+        "wilson_separated": null,
+        "reasons": [
+          "delta_below_baseline_threshold"
+        ],
+        "public_url": "https://www.genrank.com/ko-kr/e/부산대학교-치과병원"
+      },
+      {
+        "rank": 10,
+        "previous_rank": null,
+        "name": "화이트e치과",
+        "slug": "화이트e치과",
+        "score": 25,
+        "delta_rank": null,
+        "label": "INSUFFICIENT_SAMPLE",
+        "robust_z": null,
+        "robust_status": null,
+        "wilson_self": null,
+        "wilson_separated": null,
+        "reasons": [
+          "previous_rank_missing"
+        ],
+        "public_url": "https://www.genrank.com/ko-kr/e/화이트e치과"
+      },
+      {
+        "rank": 11,
+        "previous_rank": 9,
+        "name": "Neo dental implants (Neo Biotech)",
+        "slug": "neo-dental-implants-neo-biotech",
+        "score": 23.0382,
+        "delta_rank": -2,
+        "label": "NOISE",
+        "robust_z": 1.349,
+        "robust_status": "ok",
+        "wilson_self": {
+          "k": 8,
+          "n": 126,
+          "point": 0.063492,
+          "lower": 0.032521,
+          "upper": 0.120292,
+          "z": 1.959963984540054
+        },
+        "wilson_separated": null,
+        "reasons": [
+          "robust_z_below_threshold:3.5"
+        ],
+        "public_url": "https://www.genrank.com/ko-kr/e/neo-dental-implants-neo-biotech"
+      },
+      {
+        "rank": 12,
+        "previous_rank": 10,
+        "name": "잘해주는치과",
+        "slug": "잘해주는치과",
+        "score": 23,
+        "delta_rank": -2,
+        "label": "NOISE",
+        "robust_z": 0.0,
+        "robust_status": "ok",
+        "wilson_self": {
+          "k": 4,
+          "n": 126,
+          "point": 0.031746,
+          "lower": 0.012413,
+          "upper": 0.078786,
+          "z": 1.959963984540054
+        },
+        "wilson_separated": null,
+        "reasons": [
+          "robust_z_below_threshold:3.5"
+        ],
+        "public_url": "https://www.genrank.com/ko-kr/e/잘해주는치과"
+      },
+      {
+        "rank": 13,
+        "previous_rank": 15,
+        "name": "룡플란트 치과",
+        "slug": "룡플란트-치과",
+        "score": 21.7589,
+        "delta_rank": 2,
+        "label": "NOISE",
+        "robust_z": -0.809,
+        "robust_status": "ok",
+        "wilson_self": {
+          "k": 6,
+          "n": 126,
+          "point": 0.047619,
+          "lower": 0.022004,
+          "upper": 0.100002,
+          "z": 1.959963984540054
+        },
+        "wilson_separated": null,
+        "reasons": [
+          "robust_z_below_threshold:3.5"
+        ],
+        "public_url": "https://www.genrank.com/ko-kr/e/룡플란트-치과"
+      },
+      {
+        "rank": 14,
+        "previous_rank": 13,
+        "name": "경북대학교 치과병원",
+        "slug": "경북대학교-치과병원",
+        "score": 20.4992,
+        "delta_rank": -1,
+        "label": "NOISE",
+        "robust_z": null,
+        "robust_status": null,
+        "wilson_self": null,
+        "wilson_separated": null,
+        "reasons": [
+          "delta_below_baseline_threshold"
+        ],
+        "public_url": "https://www.genrank.com/ko-kr/e/경북대학교-치과병원"
+      },
+      {
+        "rank": 15,
+        "previous_rank": null,
+        "name": "아이디치과",
+        "slug": "아이디치과",
+        "score": 19.2155,
+        "delta_rank": null,
+        "label": "INSUFFICIENT_SAMPLE",
+        "robust_z": null,
+        "robust_status": null,
+        "wilson_self": null,
+        "wilson_separated": null,
+        "reasons": [
+          "previous_rank_missing"
+        ],
+        "public_url": "https://www.genrank.com/ko-kr/e/아이디치과"
+      },
+      {
+        "rank": 16,
+        "previous_rank": null,
+        "name": "서울정석치과의원 (대전)",
+        "slug": "서울정석치과의원-대전",
+        "score": 19,
+        "delta_rank": null,
+        "label": "INSUFFICIENT_SAMPLE",
+        "robust_z": null,
+        "robust_status": null,
+        "wilson_self": null,
+        "wilson_separated": null,
+        "reasons": [
+          "previous_rank_missing"
+        ],
+        "public_url": "https://www.genrank.com/ko-kr/e/서울정석치과의원-대전"
+      },
+      {
+        "rank": 17,
+        "previous_rank": 14,
+        "name": "아이사랑소아치과",
+        "slug": "아이사랑소아치과",
+        "score": 17.6783,
+        "delta_rank": -3,
+        "label": "NOISE",
+        "robust_z": -0.405,
+        "robust_status": "ok",
+        "wilson_self": {
+          "k": 4,
+          "n": 126,
+          "point": 0.031746,
+          "lower": 0.012413,
+          "upper": 0.078786,
+          "z": 1.959963984540054
+        },
+        "wilson_separated": null,
+        "reasons": [
+          "robust_z_below_threshold:3.5"
+        ],
+        "public_url": "https://www.genrank.com/ko-kr/e/아이사랑소아치과"
+      },
+      {
+        "rank": 18,
+        "previous_rank": null,
+        "name": "미르치과병원",
+        "slug": "미르치과병원",
+        "score": 17.6716,
+        "delta_rank": null,
+        "label": "INSUFFICIENT_SAMPLE",
+        "robust_z": null,
+        "robust_status": null,
+        "wilson_self": null,
+        "wilson_separated": null,
+        "reasons": [
+          "previous_rank_missing"
+        ],
+        "public_url": "https://www.genrank.com/ko-kr/e/미르치과병원"
+      },
+      {
+        "rank": 19,
+        "previous_rank": null,
+        "name": "강남더블유치과",
+        "slug": "강남더블유치과",
+        "score": 16.9248,
+        "delta_rank": null,
+        "label": "INSUFFICIENT_SAMPLE",
+        "robust_z": null,
+        "robust_status": null,
+        "wilson_self": null,
+        "wilson_separated": null,
+        "reasons": [
+          "previous_rank_missing"
+        ],
+        "public_url": "https://www.genrank.com/ko-kr/e/강남더블유치과"
+      },
+      {
+        "rank": 20,
+        "previous_rank": 17,
+        "name": "CDC어린이치과",
+        "slug": "cdc어린이치과",
+        "score": 16.8992,
+        "delta_rank": -3,
+        "label": "NOISE",
+        "robust_z": 1.799,
+        "robust_status": "ok",
+        "wilson_self": {
+          "k": 5,
+          "n": 126,
+          "point": 0.039683,
+          "lower": 0.017067,
+          "upper": 0.089536,
+          "z": 1.959963984540054
+        },
+        "wilson_separated": null,
+        "reasons": [
+          "robust_z_below_threshold:3.5"
+        ],
+        "public_url": "https://www.genrank.com/ko-kr/e/cdc어린이치과"
+      }
+    ]
+  },
+  "cache": {
+    "warm_run": {
+      "elapsed_ms": 0.511,
+      "stats": {
+        "cache_hits": 3,
+        "snapshot_hits": 0,
+        "cache_misses": 0,
+        "network_requests": 0,
+        "rate_guard_rejections": 0,
+        "network_seconds": 0.0,
+        "total_requests": 3,
+        "hit_rate": 1.0
+      },
+      "sources": [
+        "cache",
+        "cache",
+        "cache"
+      ]
+    },
+    "cold_cache_from_snapshot": {
+      "stats": {
+        "cache_hits": 0,
+        "snapshot_hits": 3,
+        "cache_misses": 0,
+        "network_requests": 0,
+        "rate_guard_rejections": 0,
+        "network_seconds": 0.0,
+        "total_requests": 3,
+        "hit_rate": 1.0
+      },
+      "sources": [
+        "snapshot",
+        "snapshot",
+        "snapshot"
+      ]
+    },
+    "second_run_after_cold": {
+      "stats": {
+        "cache_hits": 3,
+        "snapshot_hits": 0,
+        "cache_misses": 0,
+        "network_requests": 0,
+        "rate_guard_rejections": 0,
+        "network_seconds": 0.0,
+        "total_requests": 3,
+        "hit_rate": 1.0
+      },
+      "sources": [
+        "cache",
+        "cache",
+        "cache"
+      ]
+    },
+    "backtest_load": {
+      "stats": {
+        "cache_hits": 3,
+        "snapshot_hits": 0,
+        "cache_misses": 0,
+        "network_requests": 0,
+        "rate_guard_rejections": 0,
+        "network_seconds": 0.0,
+        "total_requests": 3,
+        "hit_rate": 1.0
+      },
+      "sources": [
+        "cache",
+        "cache",
+        "cache"
+      ]
+    },
+    "initial_fetch": {
+      "command": "python3 -m shiftguard_core.fetch_snapshots --query dental --weeks 26 --top 20 --limit 20",
+      "executed_at": "2026-12-28T15:54:42+09:00",
+      "category_key": "services-health-dental",
+      "endpoints": [
+        "/categories?language=ko&q=dental",
+        "/categories/services-health-dental/history?language=ko&weeks=26&top=20",
+        "/categories/services-health-dental/rankings?language=ko&limit=20",
+        "/categories/services-health-dental/matrix?language=ko&limit=20"
+      ],
+      "stats": {
+        "cache_hits": 0,
+        "snapshot_hits": 0,
+        "cache_misses": 4,
+        "network_requests": 4,
+        "rate_guard_rejections": 0,
+        "network_seconds": 4.318,
+        "total_requests": 4,
+        "hit_rate": 0.0
+      },
+      "note": "1차(치과) 수집 1회 실행의 실제 관측값(4회). 같은 날 2번째 카테고리 수집 4회는 data/fetch_log_second_category.json에 기록했으며(이 날 누적 8회), 이후 백테스트는 캐시/스냅샷만 사용한다."
+    }
+  },
+  "timing": {
+    "runs": 7,
+    "median_seconds": 0.006484,
+    "mean_seconds": 0.006593,
+    "min_seconds": 0.006254,
+    "max_seconds": 0.007294,
+    "note": "build_events + 5-variant scoring over the whole cached snapshot, in-process, Python 3 standard library"
+  },
+  "provenance": [
+    {
+      "path": "/categories/services-health-dental/history",
+      "params": {
+        "language": "ko",
+        "weeks": 26,
+        "top": 20
+      },
+      "source": "cache",
+      "fetched_at": "2026-12-28T15:54:41+09:00",
+      "url": "https://www.genrank.com/api/v2/categories/services-health-dental/history?language=ko&weeks=26&top=20",
+      "status": 200
+    },
+    {
+      "path": "/categories/services-health-dental/rankings",
+      "params": {
+        "language": "ko",
+        "limit": 20
+      },
+      "source": "cache",
+      "fetched_at": "2026-12-28T15:54:42+09:00",
+      "url": "https://www.genrank.com/api/v2/categories/services-health-dental/rankings?language=ko&limit=20",
+      "status": 200
+    },
+    {
+      "path": "/categories/services-health-dental/matrix",
+      "params": {
+        "language": "ko",
+        "limit": 20
+      },
+      "source": "cache",
+      "fetched_at": "2026-12-28T15:54:42+09:00",
+      "url": "https://www.genrank.com/api/v2/categories/services-health-dental/matrix?language=ko&limit=20",
+      "status": 200
+    }
+  ],
+  "limitations": [
+    "단일 카테고리(치과)·단일 언어(ko)·11개 유지 주차 파일럿이라 표본이 작고 95% 신뢰구간이 넓다.",
+    "methodology_version 주 버전이 바뀐 전환(4.x→7.x)은 break로 제외했다. 다만 robust Z 기준선(과거 순위 목록)은 주 버전 경계를 넘어 이전 주차 순위를 포함한다(주 버전 변경 전후 순위 척도 comparability 가정).",
+    "성과 라벨(다음 주차 지속/되돌림)은 단 1주 시점의 결과이며 '진짜 품질 변화'의 완벽한 대리변수가 아니다.",
+    "Wilson 구간은 /matrix 엔드포인트의 최근 4주 창(2026-12-06~2026-12-27) 포함률만으로 계산했다. 과거 주차 이벤트 중 현재 상위 20 밖 브랜드는 구간이 없어 기본 설정(abstain)에서는 Wilson 게이트가 보류된다.",
+    "경쟁 브랜드(rival)는 신규 순위 r1을 직전 주차에 보유했던 브랜드(없으면 현재 r0 브랜드)로 정의했다.",
+    "rankings/history top=20 요청은 각 주차 상위 20위 브랜드의 합집합(61개)을 돌려주며, 그 브랜드들의 20위 밖 순위(최대 200위대)도 points에 포함된다.",
+    "GenRank 순위는 AI 추천 언급 기준이며 제품 품질·매출 순위가 아니다."
+  ]
+}

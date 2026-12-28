@@ -1,0 +1,144 @@
+<Window x:Class="GenRankShiftGuard.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:GenRankShiftGuard"
+        Title="GenRank ShiftGuard — AI 추천 순위 변동 Signal/Noise 판별"
+        Height="780" Width="1220" MinHeight="560" MinWidth="980"
+        Background="#0B1220" Foreground="#E2E8F0"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <Style x:Key="CellText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#E2E8F0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="6,0"/>
+        </Style>
+        <Style x:Key="BadgeBorder" TargetType="Border">
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="10,2"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Background" Value="#475569"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Label}" Value="{x:Static local:ShiftClassification.Signal}">
+                    <Setter Property="Background" Value="#059669"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Label}" Value="{x:Static local:ShiftClassification.Noise}">
+                    <Setter Property="Background" Value="#475569"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Label}" Value="{x:Static local:ShiftClassification.InsufficientSample}">
+                    <Setter Property="Background" Value="#B45309"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ColumnHeader" TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#1E293B"/>
+            <Setter Property="Foreground" Value="#CBD5E1"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="BorderBrush" Value="#334155"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,10">
+            <TextBlock FontSize="24" FontWeight="Bold" Foreground="#F8FAFC" Text="GenRank ShiftGuard"/>
+            <TextBlock Margin="0,4,0,0" Foreground="#94A3B8" TextWrapping="Wrap"
+                       Text="AI 추천 순위의 주간 변동이 통계적으로 유의미한 신호(Signal)인지 단순 변동(Noise)인지 판별합니다. · Wilson 95% CI + MAD Robust Z-score"/>
+        </StackPanel>
+
+        <!-- Metadata / attribution card -->
+        <Border Grid.Row="1" Background="#111C2E" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,0,0,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock FontSize="15" FontWeight="SemiBold" Foreground="#F1F5F9">
+                        <Run Text="카테고리: "/><Run Text="{Binding CategoryName}"/>
+                    </TextBlock>
+                    <TextBlock Margin="0,4,0,0" Foreground="#CBD5E1" Text="{Binding EditionText}"/>
+                    <TextBlock Margin="0,2,0,0" Foreground="#94A3B8">
+                        <Run Text="원본 페이지: "/>
+                        <Hyperlink NavigateUri="{Binding SourceUrl}" RequestNavigate="Hyperlink_RequestNavigate" Foreground="#38BDF8">
+                            <Run Text="{Binding SourceUrl}"/>
+                        </Hyperlink>
+                    </TextBlock>
+                    <TextBlock Margin="0,2,0,0" Foreground="#94A3B8">
+                        <Run Text="Wilson 구간 창(/matrix): "/><Run Text="{Binding MatrixWindow}"/>
+                    </TextBlock>
+                </StackPanel>
+                <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <TextBlock FontSize="18" FontWeight="Bold" Foreground="#34D399" HorizontalAlignment="Right" Text="{Binding SourceAttribution}"/>
+                    <TextBlock Margin="0,4,0,0" Foreground="#CBD5E1" HorizontalAlignment="Right" Text="{Binding SummaryText}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Ranking table -->
+        <DataGrid Grid.Row="2" ItemsSource="{Binding Items}"
+                  AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
+                  HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                  HorizontalGridLinesBrush="#1E293B" RowBackground="#0F1A2B" AlternatingRowBackground="#111F33"
+                  Background="#0F1A2B" BorderBrush="#1E293B" BorderThickness="1"
+                  RowHeight="34" ColumnHeaderStyle="{StaticResource ColumnHeader}"
+                  SelectionMode="Single" SelectionUnit="FullRow" Foreground="#E2E8F0">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="순위" Binding="{Binding Rank}" Width="56" ElementStyle="{StaticResource CellText}"/>
+                <DataGridTextColumn Header="브랜드" Binding="{Binding Name}" Width="*" ElementStyle="{StaticResource CellText}"/>
+                <DataGridTextColumn Header="Δrank" Binding="{Binding DeltaText}" Width="70" ElementStyle="{StaticResource CellText}"/>
+                <DataGridTextColumn Header="점수" Binding="{Binding ScoreText}" Width="80" ElementStyle="{StaticResource CellText}"/>
+                <DataGridTemplateColumn Header="상태" Width="110">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource BadgeBorder}">
+                                <TextBlock Text="{Binding LabelText}" Foreground="White" FontWeight="SemiBold" FontSize="12"/>
+                            </Border>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Robust Z" Binding="{Binding RobustZText}" Width="90" ElementStyle="{StaticResource CellText}"/>
+                <DataGridTextColumn Header="언급률 95% Wilson CI" Binding="{Binding WilsonText}" Width="160" ElementStyle="{StaticResource CellText}"/>
+                <DataGridTextColumn Header="판별 사유" Binding="{Binding ReasonText}" Width="260" ElementStyle="{StaticResource CellText}"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Footer -->
+        <Grid Grid.Row="3" Margin="0,10,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Foreground="#CBD5E1" Text="{Binding StatusText}"/>
+                <TextBlock Foreground="#94A3B8" Text="{Binding CacheStatusText}"/>
+                <TextBlock Foreground="#64748B" FontSize="11" TextWrapping="Wrap"
+                           Text="출처: GenRank.com · 순위는 AI 추천 언급 기준이며 제품 품질·매출 순위가 아닙니다. · API 키는 환경변수 GENRANK_API_KEY 로만 읽습니다."/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <ProgressBar Width="90" Height="6" IsIndeterminate="True" Margin="0,0,10,0" VerticalAlignment="Center">
+                    <ProgressBar.Style>
+                        <Style TargetType="ProgressBar">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ProgressBar.Style>
+                </ProgressBar>
+                <Button Content="새로고침 (캐시 우선)" Command="{Binding LoadCommand}" Padding="14,6" Background="#0EA5E9" Foreground="White" BorderThickness="0" FontWeight="SemiBold"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>
