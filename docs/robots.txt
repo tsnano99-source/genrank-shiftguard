@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tsnano99-source.github.io/genrank-shiftguard/sitemap.xml

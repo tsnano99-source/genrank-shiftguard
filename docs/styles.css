@@ -110,6 +110,29 @@ p { margin: 0 0 12px; }
   padding: 8px 0; margin: 12px 0 0;
 }
 
+/* ---------- GenRank links / status notice ---------- */
+.hero-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.link-btn {
+  display: inline-block; font-size: 13px; color: var(--text); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 3px; padding: 5px 11px;
+  text-decoration: none; line-height: 1.5;
+}
+.link-btn:hover { border-color: var(--text); background: #f3f5f3; }
+.link-btn.is-primary { border-color: var(--text); font-weight: 600; }
+
+.app-status {
+  margin: 12px 0 0; padding: 8px 12px; font-size: 13.5px;
+  border: 1px solid var(--line);
+  background: var(--surface); color: var(--text);
+}
+.app-status.is-error { border-color: var(--insuf-line); background: #fdf8ec; color: #5c3b00; }
+.app-status button {
+  font: inherit; font-size: 12.5px; margin-left: 8px; padding: 2px 9px; cursor: pointer;
+  border: 1px solid currentColor; border-radius: 2px; background: transparent; color: inherit;
+}
+.genrank-table td:first-child { white-space: nowrap; }
+.genrank-table th[scope="row"] { white-space: nowrap; }
+
 /* ---------- KPI row (no cards, thin rules only) ---------- */
 .kpi-grid {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -152,6 +175,10 @@ td.reason { color: var(--muted); font-size: 12.5px; min-width: 150px; }
 .variant-row { cursor: pointer; }
 .variant-row:hover td, .variant-row:hover th { background: #f4f6f8; }
 .variant-row.is-selected td, .variant-row.is-selected th { background: #eef4ef; font-weight: 600; }
+.variant-row.is-disabled { cursor: default; }
+.variant-row.is-disabled:hover td, .variant-row.is-disabled:hover th { background: transparent; }
+.seg-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.seg-btn:disabled:hover { background: transparent; color: var(--muted); }
 
 /* ---------- Badges ---------- */
 .badge {

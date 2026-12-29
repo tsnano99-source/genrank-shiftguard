@@ -1,19 +1,121 @@
-# GenRank ShiftGuard (MVP)
+# GenRank ShiftGuard
 
-**AI 추천 순위의 주간 변동이 '진짜 신호(Signal)'인지 '우연 노이즈(Noise)'인지 통계적으로 판별하는 데스크톱·CLI 도구 뼈대**
+**GenRank.com AI 추천 순위의 주간 변동이 '진짜 신호(Signal)'인지 '우연 노이즈(Noise)'인지 통계적으로 판별하는 주간 순위 변동 감시 리포트 — Python 백테스트 + .NET 8 WPF 데스크톱 앱 + 정적 웹 데모**
 
-> **출처: GenRank.com** · 실측 카테고리 2개: **치과** `services-health-dental` + **쇼핑 앱 및 오픈마켓** `software-ecommerce-shopping` (한국어 지수) · 측정 주차(`week_start`): **2026-12-27** (직전 주차 2026-12-20) · `methodology_version`: **7.3** · 원본 페이지: <https://www.genrank.com/ko-kr/c/services-health-dental> · <https://www.genrank.com/ko-kr/c/software-ecommerce-shopping>
+**출처: GenRank.com** · GenRank 순위는 AI 추천 언급 기준이며 제품 품질·매출 순위가 아닙니다.
 
----
+## 바로 보기
 
-## 1. 한 줄 요약
+| 항목 | 링크 |
+| --- | --- |
+| 라이브 웹 리포트 (GitHub Pages, 모든 표가 정적 HTML) | <https://tsnano99-source.github.io/genrank-shiftguard/> |
+| 공개 시연 영상 (YouTube, 30~60초) | <https://youtu.be/oQ_Dy5mR1Jw> |
+| GitHub 공개 저장소 | <https://github.com/tsnano99-source/genrank-shiftguard> |
+| GenRank.com (데이터 원천) | <https://www.genrank.com/ko-kr> · [방법론](https://www.genrank.com/ko-kr/methodology) · [API v2 문서](https://www.genrank.com/api/v2/docs.md) |
+| 분석한 GenRank.com 카테고리 원본 | [치과 `services-health-dental`](https://www.genrank.com/ko-kr/c/services-health-dental) · [쇼핑 앱 및 오픈마켓 `software-ecommerce-shopping`](https://www.genrank.com/ko-kr/c/software-ecommerce-shopping) |
 
-GenRank.com 공개 API v2(한국어 지수)의 주간 순위·이력·매트릭스 데이터를 로컬에 캐싱해 스냅샷 시계열로 만들고, 단순 규칙(`|Δrank| ≥ 2`)으로 경보하던 것을 **Wilson 95% 신뢰구간 + MAD 기반 Robust Z-score**로 걸러 `SIGNAL / NOISE / 표본 부족`으로 판별합니다. Python 백테스트(표준 라이브러리만 사용)와 .NET 8 WPF MVVM 앱(`Channel<T>` Producer-Consumer)으로 구성된 **MVP 뼈대**입니다.
+## 한 줄 요약
 
-- 공개 실측: GenRank API v2 **2026-12-28 하루 누적 8회 호출** — 1차 치과 4회 + 2차 쇼핑 앱 및 오픈마켓 4회(카테고리당 4회, 각 11개 유지 주차)로 확보한 스냅샷만 사용. 지어낸 수치 없음.
-- 다중 카테고리 검증: 치과 파일럿의 일반화 여부를 보기 위해 도메인이 다른 2번째 한국어 카테고리를 추가 조회해 **카테고리별 + 통합(Pooled) 백테스트**를 수행(2~3장). 결과는 기대만큼 좋지 않았고, 그대로 기록했습니다.
-- 재현성: 번들 스냅샷(`data/snapshots/`, 8개 파일)만으로 **네트워크 0회**로 백테스트 재실행 가능.
-- 보안: API 키는 환경변수 `GENRANK_API_KEY`로만 읽고, 코드·캐시·로그·패키지 어디에도 저장하지 않습니다. 회사 내부 데이터는 일절 사용하지 않았습니다.
+GenRank.com 공개 API v2(한국어 지수)의 주간 순위·이력·매트릭스 데이터를 스냅샷 시계열로 만들고, 단순 규칙(`|Δrank| ≥ 2`)으로 경보하던 것을 **Wilson 95% 신뢰구간 + MAD 기반 Robust Z-score**로 걸러 `SIGNAL / NOISE / 표본 부족`으로 판별합니다. 실측 카테고리 2개(치과 · 쇼핑 앱 및 오픈마켓), 카테고리당 11주(2026-10-18~12-27), 측정 주차 **2026-12-27**, `methodology_version` **7.3** 기준입니다.
+
+### 핵심 결과 — 가감 없이 그대로
+
+| 지표 (통합 Pooled, 제안 기본 정책) | 기저선 `\|Δrank\| ≥ 2` | 제안 Wilson + MAD | 변화 |
+| --- | ---: | ---: | --- |
+| 오경보율 (다음 주차 되돌림 비율) | 23.1% (57/247) | **16.7%** (2/12) | 상대 **27.8% 감소** — 목표(≥40%) **미달** |
+| SIGNAL(경보) 수 | 334 | **27** | 91.9% 감소 |
+| 정밀도 | 76.9% (190/247) | **83.3%** (10/12) | +6.4%p |
+| 재현율 | 100.0% (190/190) | **5.3%** (10/190) | 한계 — 대부분의 지속 변동을 놓침 |
+
+- **일반화 실패에 가까움**: 치과는 오경보율 25.0% → 11.1%(상대 +55.6%)로 목표를 넘었지만, 쇼핑 앱 및 오픈마켓은 19.5% → 33.3%(상대 −70.6%)로 개선이 재현되지 않았습니다(라벨 보유 SIGNAL 3건, 95% CI 6.2~79.2%).
+- **Wilson 게이트 기여 0**: 구간 중첩으로 차단한 6건 중 되돌림(막은 오경보)은 0건, 분리 확인 SIGNAL도 0건이었고, 기본 SIGNAL 27건은 전부 구간 부재로 abstain 발화했습니다. 엄격 정책(Wilson+MAD)은 SIGNAL 0건입니다.
+- **최신 측정 주차(2026-12-27) 판정**: 치과 — SIGNAL 0 / NOISE 15 / 표본 부족 5 · 쇼핑 앱 및 오픈마켓 — SIGNAL 1(**머스트잇 (MustIt)**, 15→18위, Δ−3, `zero_mad_shift` → abstain 발화) / NOISE 17 / 표본 부족 2.
+- 전체 표·95% CI·절제 실험·한계는 [라이브 리포트](https://tsnano99-source.github.io/genrank-shiftguard/)와 2장·6장에 있습니다. **지어낸 수치·가짜 브랜드 데이터는 없습니다.**
+
+## 주요 기능
+
+1. **GenRank.com 공개 API v2 연동**: `/categories` · `/history` · `/rankings` · `/matrix` 4개 엔드포인트로 수집한 공개 스냅샷을 로컬 JSON 캐시(`cache/`)에 저장합니다. 2026-12-28 하루 누적 **8회 호출**(카테고리당 4회, 모두 HTTP 200)만 사용했고, API 키는 환경변수 `GENRANK_API_KEY`로만 읽습니다.
+2. **통계 기반 변동 판별**: MAD Robust Z-score(`|Z| ≥ 3.5`, 이력 4주 이상)와 Wilson 95% 신뢰구간(브랜드 vs 경쟁 브랜드 언급률)으로 `SIGNAL / NOISE / 표본 부족`을 판정하고, 판정 사유·근거 수치를 함께 제시합니다.
+3. **정적 웹 리포트(`docs/`)**: 모든 표가 HTML에 미리 렌더링되어 JavaScript 없이도 읽히고, 카테고리 전환·탐지 방법 5종 비교·브랜드 검색·판정 필터·11주 순위 추이 스파크라인을 제공합니다. Open Graph/Twitter 카드, `og-image.png`(1200×630), canonical URL, JSON-LD, `robots.txt`, `sitemap.xml`, `favicon.svg`를 포함합니다.
+4. **오류·빈 데이터 대비**: `data.json` 로드 실패·타임아웃 시 정적 표를 그대로 유지하고 안내 배너와 `다시 불러오기` 버튼을 제공합니다. 브랜드 표의 카테고리 전환·검색·판정 필터는 `data.json` 없이도 동작하며, 빈 검색 결과·라벨 없는 표본 같은 경계 상태를 명시적으로 표시합니다.
+5. **Windows WPF 앱(`wpf-app/`, .NET 8 MVVM)**: `Channel<T>` Producer-Consumer로 수집·계산을 UI 스레드 밖에서 실행하고, 상태 배지·Wilson CI·판별 사유·`출처: GenRank.com`을 표시합니다.
+6. **재현 가능한 백테스트·테스트**: Python 3 표준 라이브러리만 사용, `unittest` **51건** 통과, 번들 스냅샷 8개(`data/snapshots/`)만으로 네트워크 0회 재현.
+
+## 아키텍처
+
+```text
+GenRank.com 공개 API v2 (https://www.genrank.com/api/v2, language=ko)
+        │  GET /categories · /history · /rankings · /matrix   (2026-12-28, 총 8회)
+        ▼
+shiftguard_core/genrank_client.py ──► cache/*.json (키·헤더 없음) ──► data/snapshots/*.json (공개 번들 8개)
+        │
+        ├─► shiftguard_core/stats_engine.py   Wilson 95% CI · MAD Robust Z · Spearman ρ · classify_shift
+        ├─► shiftguard_core/backtest.py       5개 변형 절제 실험 ──► data/multi_category_backtest_report.json
+        │                                                            data/backtest_report.json
+        │
+        ├─► wpf-app/ (.NET 8 WPF MVVM)         ShiftGuardClient(HttpClient + 캐시 + 레이트 가드 → Channel<FetchJob>
+        │                                       → Task.Run 계산 → Dispatcher UI, 상태 배지 · Wilson CI · 출처 표시)
+        │
+        └─► tools/build_docs.py                data/*.json + snapshots ──► docs/index.html · docs/data.json
+            tools/make_og_image.py             data/*.json ──► docs/og-image.png (1200×630)
+                                                              └─► GitHub Pages 정적 배포
+```
+
+| 구성 요소 | 역할 | 기술 |
+| --- | --- | --- |
+| `shiftguard_core/` | 통계 엔진, GenRank API v2 클라이언트(캐시·레이트 가드·키 마스킹), 스냅샷 수집, 백테스트, `unittest` 51건 | Python 3.10+ 표준 라이브러리만 |
+| `wpf-app/` | Windows 데스크톱 대시보드. 시작 시 `history → rankings → matrix` 3개 요청을 `Channel<FetchJob>`(Bounded, `Wait`)로 생산·소비, 계산은 `Task.Run`, UI 반영은 `Dispatcher.Invoke` | .NET 8, WPF, CommunityToolkit.Mvvm, MVVM |
+| `docs/` | GitHub Pages 정적 리포트(모든 표를 HTML에 프리렌더, `app.js`는 점진적 향상). `og-image.png`, `favicon.svg`, `robots.txt`, `sitemap.xml` 포함 | HTML/CSS/JS, 외부 스크립트 없음 |
+| `tools/` | `build_docs.py`(리포트 재생성), `make_og_image.py`(OG 이미지 재생성) | Python 3 + Pillow(OG 이미지만) |
+| `data/` | 실측 공개 스냅샷 8개와 백테스트 리포트(JSON/Markdown). 모든 수치의 원본 | JSON |
+
+## 빠른 시작
+
+```bash
+# 1) 단위 테스트 (51건: 기존 38 + 다중 카테고리 13) — 네트워크·API 키 불필요
+python3 -m unittest discover -s shiftguard_core -p "test_*.py" -v
+
+# 2) 오프라인 백테스트 → data/backtest_report.*, data/multi_category_backtest_report.* 재생성
+python3 -m shiftguard_core.backtest --runs 5
+
+# 3) 정적 웹 리포트 재생성 → docs/index.html, docs/data.json, docs/favicon.svg, robots.txt, sitemap.xml
+python3 tools/build_docs.py
+
+# 4) (선택) Open Graph 이미지 재생성 → docs/og-image.png (Pillow + 한글 폰트 필요)
+python3 tools/make_og_image.py
+
+# 5) (선택) API에서 공개 스냅샷 새로 수집 — API 키는 환경변수로만, 카테고리당 최대 4회 호출
+export GENRANK_API_KEY="..."
+python3 -m shiftguard_core.fetch_snapshots --query dental --weeks 26 --top 20 --limit 20
+python3 -m shiftguard_core.fetch_snapshots --query software-ecommerce-shopping --weeks 26 --top 20 --limit 20 \
+  --fetch-log data/fetch_log_second_category.json
+```
+
+WPF 앱(.NET 8 SDK, Windows 10/11):
+
+```powershell
+cd wpf-app
+$env:GENRANK_API_KEY = "<your key>"
+$env:GENRANK_CATEGORY_KEY = "services-health-dental"   # 예: software-ecommerce-shopping
+dotnet restore
+dotnet build -c Release
+dotnet run -c Release
+```
+
+## 데이터 출처 · 보안
+
+- **출처: GenRank.com** — 2026-12-28에 GenRank.com 공개 API v2(한국어 지수)에서 수집한 공개 스냅샷 8개만 사용했습니다. 측정 주차 `week_start` **2026-12-27**(직전 2026-12-20), `methodology_version` **7.3**, 카테고리당 유지 주차 11주, 비교 가능 전환 8/10.
+- **키 보안**: API 키는 환경변수 `GENRANK_API_KEY`로만 읽고 `Authorization: Bearer` 헤더에만 사용합니다. 코드·캐시·로그·스냅샷·웹 페이지·저장소 어디에도 키·이메일·전화번호·회사명이 없습니다(저장소 스캔 0건).
+- **레이트 가드**: 최근 60초 10회, KST 날짜 기준 100회를 넘기 전에 중단합니다. `offline=True`에서는 캐시/스냅샷에 없으면 네트워크 대신 오류를 냅니다.
+- **라이선스**: [MIT](LICENSE). 이 리포트는 GenRank.com 공개 API로 독립 계산한 결과이며 GenRank.com의 공식 발표가 아닙니다.
+
+## 한계 (요약)
+
+- 카테고리 2개 · 단일 언어(ko) · 카테고리당 11주 파일럿이라 모든 비율의 95% CI가 넓습니다. 통합(Pooled) 수치는 두 도메인 이벤트를 합산한 것입니다.
+- 통합 오경보율 27.8% 감소로 목표(≥40%)에 미달했고, 쇼핑 앱 카테고리에서는 개선이 재현되지 않았습니다(−70.6%).
+- 재현율 5.3% — 경보를 91.9% 줄인 대신 지속 변동 190건 중 10건만 포착했습니다.
+- Wilson 게이트가 오경보를 막은 사례는 0건이며, `/matrix` 4주 창·상위 20 제한으로 구간 확보율이 낮습니다(기저선 경보 334건 중 양쪽 구간 확보 43건 = 12.9%).
+- "다음 주차 지속/되돌림" 라벨은 1주 시점 결과이며 진짜 품질 변화의 완벽한 대리변수가 아닙니다. 자세한 내용은 6.3절.
 
 ---
 
@@ -228,6 +330,16 @@ genrank-shiftguard/
 │   ├── backtest_summary.md        치과 단독 백테스트 요약표
 │   ├── multi_category_backtest_report.json   2개 카테고리 + 통합 상세
 │   └── multi_category_backtest_summary.md    2개 카테고리 + 통합 요약·기여 분석
+├── docs/                          GitHub Pages 정적 웹 리포트 (배포 대상)
+│   ├── index.html                 모든 표를 정적으로 렌더링 (OG/Twitter 카드·canonical·JSON-LD·robots 포함)
+│   ├── styles.css                 라이트 톤 기술 리포트 스타일 (그라데이션·이모지 아이콘 없음)
+│   ├── app.js                     점진적 향상: 범위/방법 전환·브랜드 검색·필터, 실패 시 정적 표 유지
+│   ├── data.json                  위 상호작용용 수치 (index.html과 같은 원본 리포트에서 생성)
+│   ├── og-image.png               Open Graph 카드 이미지 1200×630 (실측 수치만 사용)
+│   ├── favicon.svg · robots.txt · sitemap.xml · .nojekyll
+├── tools/
+│   ├── build_docs.py              docs/index.html·data.json·favicon/robots/sitemap 재생성 (표준 라이브러리만)
+│   └── make_og_image.py           docs/og-image.png 재생성 (실측 리포트 JSON + Pillow + 한글 폰트)
 └── wpf-app/
     ├── GenRankShiftGuard.csproj   net8.0-windows, UseWPF, CommunityToolkit.Mvvm
     ├── Models.cs                  RankItem, ShiftClassification, SnapshotMeta, API DTO
@@ -255,7 +367,14 @@ python3 -m unittest discover -s shiftguard_core -p "test_*.py" -v
 #    -> data/multi_category_backtest_report.json, data/multi_category_backtest_summary.md (2개 카테고리 + 통합)
 python3 -m shiftguard_core.backtest --runs 5
 
-# 3) (선택) API에서 공개 스냅샷을 새로 받을 때만 — API 키 필요, 카테고리당 최대 4회 호출
+# 3) 정적 웹 리포트 재생성 (네트워크·API 키 불필요)
+#    -> docs/index.html, docs/data.json, docs/favicon.svg, docs/robots.txt, docs/sitemap.xml
+python3 tools/build_docs.py
+
+# 4) (선택) Open Graph 이미지 재생성 -> docs/og-image.png (Pillow + 한글 폰트 필요)
+python3 tools/make_og_image.py
+
+# 5) (선택) API에서 공개 스냅샷을 새로 받을 때만 — API 키 필요, 카테고리당 최대 4회 호출
 export GENRANK_API_KEY="..."          # Windows PowerShell: $env:GENRANK_API_KEY = "..."
 python3 -m shiftguard_core.fetch_snapshots --query dental --weeks 26 --top 20 --limit 20
 python3 -m shiftguard_core.fetch_snapshots --query software-ecommerce-shopping --weeks 26 --top 20 --limit 20 \
@@ -296,7 +415,8 @@ dotnet run -c Release
 ## 10. 출처 표기 및 라이선스
 
 - 위 데이터는 **GenRank.com** 공개 API v2(한국어 지수)에서 2026-12-28에 수집한 공개 스냅샷입니다 — 치과 15:54 KST(4회), 쇼핑 앱 및 오픈마켓 16:42 KST(4회), 누적 8회. 두 카테고리 모두 측정 주차 `week_start` **2026-12-27**, `methodology_version` **7.3** 기준입니다.
-- 원본 페이지: <https://www.genrank.com/ko-kr/c/services-health-dental> · <https://www.genrank.com/ko-kr/c/software-ecommerce-shopping> · API 문서: <https://www.genrank.com/api/v2/docs.md>
+- 원본 페이지: <https://www.genrank.com/ko-kr/c/services-health-dental> · <https://www.genrank.com/ko-kr/c/software-ecommerce-shopping> · 방법론: <https://www.genrank.com/ko-kr/methodology> · API 문서: <https://www.genrank.com/api/v2/docs.md>
+- 배포 주소: <https://tsnano99-source.github.io/genrank-shiftguard/> · 시연 영상: <https://youtu.be/oQ_Dy5mR1Jw>
 - 라이선스: [MIT](LICENSE) · AI 추천 순위는 제품 품질·매출 순위가 아닙니다.
 
 **출처: GenRank.com**

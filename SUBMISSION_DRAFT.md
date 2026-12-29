@@ -21,13 +21,13 @@
 
 | 항목 | 값 | 상태 |
 | --- | --- | --- |
-| 배포 주소 (정적 웹 데모, GitHub Pages) | https://tsnano99-source.github.io/genrank-shiftguard/ | 저장소 반영 완료 · **Pages 활성화만 태승님 2클릭 필요** (아래 10번 체크리스트 1) |
+| 배포 주소 (정적 웹 데모, GitHub Pages) | https://tsnano99-source.github.io/genrank-shiftguard/ | ✅ 활성 (HTTP 200, `main` /docs) |
 | GitHub 공개 저장소 | https://github.com/tsnano99-source/genrank-shiftguard | 공개 (main) |
-| 커밋 주소 (정적 웹 데모·문서 반영) | https://github.com/tsnano99-source/genrank-shiftguard/commit/62d85fe30cf22219cc97fc9b607f2c6e6643fc9a | 푸시 완료 |
-| 공개 시연 영상 (YouTube 등) | (제출 전 태승님이 30~60초 촬영·업로드 후 링크 입력) | **미완 — 참가자 직접** |
+| 커밋 주소 (정적 웹 데모·문서 반영) | https://github.com/tsnano99-source/genrank-shiftguard/commits/main | 푸시 완료 |
+| 공개 시연 영상 (YouTube 등) | https://youtu.be/oQ_Dy5mR1Jw | ✅ 공개 |
 | 참가 번호 | 0925 | 등록 완료 |
 
-> 참고: Pages 활성화 전에도 저장소의 `docs/index.html`·`data.json`·`app.js`·`styles.css`와 이미지 링크는 모두 공개되어 있습니다. Pages를 켜면 위 배포 주소가 바로 열립니다.
+> 참고: 페이지에는 `og-image.png`(1200×630), Open Graph/Twitter 카드, canonical, JSON-LD, `robots.txt`, `sitemap.xml`이 포함되어 있고, `data.json`을 불러오지 못해도 모든 표가 정적 HTML로 남습니다.
 
 ## 4. 핵심 기능
 
@@ -128,29 +128,21 @@ genrank-shiftguard/
   - 최종 코드 검토, Windows PC에서 `dotnet build -c Release` 확인, 30~60초 시연 영상 촬영·업로드, 최종 제출
 - **데이터·보안 경계**: 외부 데이터는 GenRank.com 공개 API v2 스냅샷뿐이며, 회사 내부 데이터·개인정보·API 키는 코드·스냅샷·웹 데모 어디에도 포함되지 않았습니다.
 
-## 9. 제출 직전 태승님이 직접 할 2가지
+## 9. 제출 현황과 오늘 남은 1회 재심사
 
-1. **Windows PC에서 WPF 빌드 확인** (아직 미검증):
-   ```powershell
-   cd wpf-app
-   dotnet build -c Release
-   ```
-   - 통과하면 그대로 두고, 오류가 나면 오류 메시지를 알려 주세요. (`.NET 8 SDK` 필요, `CommunityToolkit.Mvvm`은 NuGet 복원으로 받음)
-2. **30~60초 시연 영상 촬영 → YouTube 업로드(예: "일부 공개" 또는 "공개") → 링크 제출 폼 입력**
-   - 추천 구성(30~60초):
-     - 0~10초: 문제 — "GenRank 주간 순위가 2칸만 내려도 폭락이라고 오판한다"
-     - 10~35초: 배포된 웹 데모 — 치과↔쇼핑 앱 전환, 방법 5종 비교에서 오경보율 23.1%→16.7%·목표 미달·재현율 5.3% 확인, 브랜드 검색 "머스트잇" → SIGNAL 1건, 하단 `출처: GenRank.com` 표시
-     - 35~55초: Windows WPF 앱 실행 화면 — 상태 배지, Wilson CI, `출처: GenRank.com`, API 키는 환경변수
-     - 55~60초: 한계 한 줄 — "통합 오경보율 27.8% 감소로 목표 40%에는 미달, 결과를 그대로 공개"
-   - 화면에 API 키가 보이지 않게 확인 후 녹화하세요.
+- **제출 완료**: 2026-12-29 12:12(한국 시간) 제출 → 예선 통과 · 공개됨, 1차 AI 심사위원 점수 **25.7 / 80** (최종 순위 아님 · 결과 발표 2027-01-19).
+  - 만점 항목(6/6): 실제 API 데이터 · 첫 화면 설명 · 구체적 문구 · 정적 HTML · 측정 주 · API 키 비노출
+  - 보강 여지: GenRank.com 연결 7.5/10 · 안정성 4.5/10 · 검색 노출 4/10 · 핵심 기능 3/10
+- **오늘 남은 재심사 1회**: 커밋·문서 보강 후 다시 제출하면 하루 한 번 더 심사합니다(같은 날 또 제출하면 다음 날 0시부터 마지막 제출작을 심사).
+- **보강 내용(이번 재제출)**: `og-image.png`(1200×630) · Open Graph/Twitter 카드 · canonical · JSON-LD · `robots.txt` · `sitemap.xml`, GenRank.com이 측정하는 것·API 연결 섹션, `app.js` 타임아웃·검증·재시도·정적 폴백, README 링크·아키텍처·빠른 시작 정리.
 
 ## 10. 제출 전 체크리스트 (GenRank 2027 예선 기준)
 
 | # | 기준 | 상태 |
 | ---: | --- | --- |
-| 1 | 누구나 쓸 수 있게 배포한 주소 | 저장소 반영 완료 · **Pages 활성화 2클릭 필요** → https://github.com/tsnano99-source/genrank-shiftguard/settings/pages (Branch: `main`, Folder: `/docs`, Save) |
-| 2 | GitHub 공개 저장소의 커밋 주소 | ✅ https://github.com/tsnano99-source/genrank-shiftguard/commit/62d85fe30cf22219cc97fc9b607f2c6e6643fc9a |
-| 3 | 공개 시연 영상 주소(YouTube 등) | ⬜ 태승님 촬영·업로드 후 입력 |
+| 1 | 누구나 쓸 수 있게 배포한 주소 | ✅ https://tsnano99-source.github.io/genrank-shiftguard/ (HTTP 200) |
+| 2 | GitHub 공개 저장소의 커밋 주소 | ✅ https://github.com/tsnano99-source/genrank-shiftguard/commits/main |
+| 3 | 공개 시연 영상 주소(YouTube 등) | ✅ https://youtu.be/oQ_Dy5mR1Jw |
 | 4 | GenRank.com API 사용 | ✅ 공개 API v2 8회 호출(카테고리 2개 × 4 엔드포인트) |
 | 5 | 화면에 `출처: GenRank.com` 표기 및 API 키 비노출 | ✅ 웹 데모 상단·본문·표 하단·푸터 / WPF 화면 / 저장소 스캔 0건 |
 | - | 디자인 감점 회피(보라·파란 그라데이션, 이모지 남발, 색 띠 카드, 유리 상자, 빈말 금지) | ✅ 라이트 톤, 그라데이션 0, 이모지 0, 금지 문구 0 |
@@ -173,10 +165,10 @@ genrank-shiftguard/
 
 **GitHub 저장소 / 커밋**
 > https://github.com/tsnano99-source/genrank-shiftguard
-> https://github.com/tsnano99-source/genrank-shiftguard/commit/62d85fe30cf22219cc97fc9b607f2c6e6643fc9a
+> https://github.com/tsnano99-source/genrank-shiftguard/commits/main
 
 **시연 영상**
-> (YouTube 업로드 후 링크 입력)
+> https://youtu.be/oQ_Dy5mR1Jw
 
 ---
 

@@ -30,8 +30,25 @@ SITE_URL = "https://tsnano99-source.github.io/genrank-shiftguard/"
 REPO_URL = "https://github.com/tsnano99-source/genrank-shiftguard"
 API_DOCS_URL = "https://www.genrank.com/api/v2/docs.md"
 GENRANK_URL = "https://www.genrank.com/"
+GENRANK_KO_URL = "https://www.genrank.com/ko-kr"
+GENRANK_METHODOLOGY_URL = "https://www.genrank.com/ko-kr/methodology"
+GENRANK_CONTEST_URL = "https://www.genrank.com/ko-kr/contest"
+YOUTUBE_URL = "https://youtu.be/oQ_Dy5mR1Jw"
+OG_IMAGE_URL = SITE_URL + "og-image.png"
+OG_IMAGE_ALT = (
+    "GenRank ShiftGuard — GenRank.com AI 추천 순위 주간 변동 판별 리포트. "
+    "통합 오경보율 23.1%에서 16.7%로, SIGNAL 334건에서 27건으로."
+)
 DISCLAIMER = "GenRank 순위는 AI 추천 언급 기준이며 제품 품질·매출 순위가 아닙니다."
 ATTRIBUTION = "출처: GenRank.com"
+
+FAVICON_SVG = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+    '<rect width="64" height="64" rx="6" fill="#18212b"/>'
+    '<polyline points="10,44 22,30 32,36 42,18 54,24" fill="none" stroke="#e7f3ec" '
+    'stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'
+    '</svg>\n'
+)
 
 CATEGORY_ORDER = ["services-health-dental", "software-ecommerce-shopping"]
 SCOPE_ORDER = CATEGORY_ORDER + ["pooled"]
@@ -616,7 +633,7 @@ def build_html(d: dict, history: dict, data_out: dict) -> str:
         # No hidden attribute in the static HTML: both tables stay visible without
         # JavaScript (progressive enhancement); app.js shows the active tab only.
         brand_sections.append(
-            f'<div class="table-wrap brand-panel" data-cat-panel="{e(ck)}">'
+            f'<div class="table-wrap brand-panel" data-cat-panel="{e(ck)}" data-cat-name="{e(c["category"]["name"])}">'
             f'<p class="table-caption">표 3-{ai_letter}. {e(c["category"]["name"])} '
             f'(<code>{e(ck)}</code>) — {e(lv["week_start"])} 기준 상위 {lv["rows"]}위 · '
             f'<a href="{e(c["category"]["public_url"])}" target="_blank" rel="noopener">GenRank.com 원본 페이지</a></p>'
@@ -790,7 +807,76 @@ def build_html(d: dict, history: dict, data_out: dict) -> str:
         "abstain 발화한 것입니다. Wilson 게이트의 추가 가치는 이 2개 카테고리 데이터로 입증되지 않았습니다.</p>"
     )
 
-    # ---- semantic JSON-LD-free; keep all real content in HTML ----
+    # ---- Structured data (JSON-LD): only facts already shown on the page ----
+    jsonld = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "WebSite",
+                "@id": SITE_URL + "#website",
+                "url": SITE_URL,
+                "name": "GenRank ShiftGuard",
+                "description": description,
+                "inLanguage": "ko-KR",
+            },
+            {
+                "@type": "WebPage",
+                "@id": SITE_URL + "#webpage",
+                "url": SITE_URL,
+                "name": title,
+                "description": description,
+                "inLanguage": "ko-KR",
+                "isPartOf": {"@id": SITE_URL + "#website"},
+                "dateModified": generated_at,
+                "about": {
+                    "@type": "Thing",
+                    "name": "GenRank.com AI 추천 브랜드 순위",
+                    "sameAs": GENRANK_KO_URL,
+                },
+                "license": "https://opensource.org/licenses/MIT",
+                "citation": [
+                    "https://www.genrank.com/ko-kr/c/services-health-dental",
+                    "https://www.genrank.com/ko-kr/c/software-ecommerce-shopping",
+                    GENRANK_METHODOLOGY_URL,
+                ],
+            },
+            {
+                "@type": "Dataset",
+                "name": "GenRank ShiftGuard 백테스트 데이터 — GenRank.com 주간 순위 변동 판별 (2개 카테고리, 11주)",
+                "description": description,
+                "url": SITE_URL,
+                "inLanguage": "ko-KR",
+                "isBasedOn": API_DOCS_URL,
+                "isAccessibleForFree": True,
+                "license": "https://opensource.org/licenses/MIT",
+                "temporalCoverage": "2026-10-18/2026-12-27",
+                "spatialCoverage": "KR",
+                "measurementTechnique": "Wilson 95% score interval; MAD robust Z-score; Spearman rank correlation",
+                "variableMeasured": [
+                    "주간 순위 (rank)",
+                    "순위 변동 (Δrank)",
+                    "MAD Robust Z-score",
+                    "Wilson 95% 신뢰구간",
+                    "오경보율",
+                    "정밀도",
+                    "재현율",
+                ],
+                "publisher": {"@type": "Organization", "name": "GenRank ShiftGuard", "url": REPO_URL},
+                "citation": [GENRANK_KO_URL, GENRANK_METHODOLOGY_URL, API_DOCS_URL],
+            },
+            {
+                "@type": "SoftwareSourceCode",
+                "name": "GenRank ShiftGuard",
+                "description": description,
+                "codeRepository": REPO_URL,
+                "programmingLanguage": ["Python", "C#"],
+                "license": "https://opensource.org/licenses/MIT",
+                "applicationCategory": "DeveloperApplication",
+                "url": SITE_URL,
+            },
+        ],
+    }
+    jsonld_text = json.dumps(jsonld, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
     html_doc = f"""<!DOCTYPE html>
 <html lang="ko">
@@ -799,17 +885,29 @@ def build_html(d: dict, history: dict, data_out: dict) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(description)}">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#fbfbf9">
+<meta name="author" content="GenRank ShiftGuard">
 <link rel="canonical" href="{e(SITE_URL)}">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="GenRank ShiftGuard">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(description)}">
 <meta property="og:url" content="{e(SITE_URL)}">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="{e(OG_IMAGE_URL)}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{e(OG_IMAGE_ALT)}">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{e(title)}">
 <meta name="twitter:description" content="{e(description)}">
+<meta name="twitter:image" content="{e(OG_IMAGE_URL)}">
+<meta name="twitter:image:alt" content="{e(OG_IMAGE_ALT)}">
 <link rel="stylesheet" href="./styles.css">
+<script type="application/ld+json">{jsonld_text}</script>
 </head>
 <body>
 <a class="skip-link" href="#main">본문으로 건너뛰기</a>
@@ -820,6 +918,7 @@ def build_html(d: dict, history: dict, data_out: dict) -> str:
       <span class="brand-sub">주간 순위 변동 Signal / Noise 판별 리포트</span>
     </div>
     <nav class="site-nav" aria-label="섹션">
+      <a href="#genrank">GenRank.com</a>
       <a href="#summary">요약</a>
       <a href="#methods">방법 비교</a>
       <a href="#latest">브랜드 판정</a>
@@ -845,6 +944,44 @@ def build_html(d: dict, history: dict, data_out: dict) -> str:
       <div><dt>API 수집</dt><dd>2026-12-28 누적 8회 (HTTP 200)</dd></div>
     </dl>
     <p class="disclaimer">{e(DISCLAIMER)} · <strong>{e(ATTRIBUTION)}</strong></p>
+    <p class="hero-links">
+      <a class="link-btn is-primary" href="{e(GENRANK_KO_URL)}" target="_blank" rel="noopener">GenRank.com 원본 순위 보기</a>
+      <a class="link-btn" href="https://www.genrank.com/ko-kr/c/services-health-dental" target="_blank" rel="noopener">치과 카테고리</a>
+      <a class="link-btn" href="https://www.genrank.com/ko-kr/c/software-ecommerce-shopping" target="_blank" rel="noopener">쇼핑 앱 및 오픈마켓 카테고리</a>
+      <a class="link-btn" href="{e(YOUTUBE_URL)}" target="_blank" rel="noopener">시연 영상 (YouTube)</a>
+    </p>
+    <p id="app-status" class="app-status" role="status" aria-live="polite" hidden></p>
+  </section>
+
+  <section id="genrank" aria-labelledby="h-genrank">
+    <h2 id="h-genrank">0. GenRank.com이 측정하는 것 — 이 리포트의 데이터 연결</h2>
+    <p><a href="{e(GENRANK_KO_URL)}" target="_blank" rel="noopener">GenRank.com</a>은 ChatGPT, 네이버 AI 브리핑, Claude, Gemini, 구글 AI 개요, 네이버 AI탭 등 <strong>AI 서비스 6곳에 같은 질문을 매주 묻고</strong>, 답변에 등장한 브랜드를 카테고리·지역별 순위로 공개하는 서비스입니다. 브랜드가 AI 답변에서 얼마나 자주, 어떤 순서로 언급되는지를 주간 단위로 측정합니다.</p>
+    <div class="table-wrap">
+      <table class="genrank-table">
+        <thead>
+          <tr>
+            <th scope="col">GenRank.com 공개 API v2</th>
+            <th scope="col">GenRank.com이 주는 데이터</th>
+            <th scope="col">이 리포트에서 쓰는 방법</th>
+            <th scope="col">연결된 결과</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row"><code>/categories</code></th><td>한국어(ko) 카테고리 검색 결과, category key, measured week, methodology_version</td><td>분석할 두 카테고리의 key와 측정 주차·방법론 버전 확인</td><td><code>services-health-dental</code>(치과) · <code>software-ecommerce-shopping</code>(쇼핑 앱 및 오픈마켓) · 측정 주차 <strong>{e(week_start)}</strong> · methodology <strong>{e(method_version)}</strong></td></tr>
+          <tr><th scope="row"><code>/history</code></th><td>카테고리별 주차 순위 이력(상위 20위 브랜드 합집합, 11개 유지 주차)</td><td>브랜드별 주간 순위 시계열 → MAD Robust Z-score, Spearman ρ, 다음 주차 지속/되돌림 라벨</td><td>기저선 경보 334건 · 제안 SIGNAL 27건 · 오경보율 23.1% → 16.7%</td></tr>
+          <tr><th scope="row"><code>/rankings</code></th><td>측정 주차({e(week_start)}) 상위 20위 순위·점수</td><td>직전 주차({e(previous_week)}) 대비 Δrank 계산 → SIGNAL / NOISE / 표본 부족 판정</td><td>표 2·표 3 브랜드별 판정(치과 0건·쇼핑 앱 1건 SIGNAL)</td></tr>
+          <tr><th scope="row"><code>/matrix</code></th><td>6개 AI 표면의 브랜드별 언급률 (최근 4주 창)</td><td>브랜드와 경쟁 브랜드의 언급률에 Wilson 95% 신뢰구간 적용</td><td>Wilson 게이트 기여 분석(표 5·표 6)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">이 리포트는 GenRank.com 공개 API v2(한국어 지수)로 수집한 공개 스냅샷만으로 독립 계산한 결과이며, GenRank.com의 공식 발표가 아닙니다. {e(DISCLAIMER)} · <strong>{e(ATTRIBUTION)}</strong></p>
+    <ul class="link-list">
+      <li>GenRank.com 한국어 홈: <a href="{e(GENRANK_KO_URL)}" target="_blank" rel="noopener">{e(GENRANK_KO_URL)}</a></li>
+      <li>GenRank.com 방법론: <a href="{e(GENRANK_METHODOLOGY_URL)}" target="_blank" rel="noopener">{e(GENRANK_METHODOLOGY_URL)}</a></li>
+      <li>GenRank API v2 문서: <a href="{e(API_DOCS_URL)}" target="_blank" rel="noopener">{e(API_DOCS_URL)}</a></li>
+      <li>치과 카테고리 원본: <a href="https://www.genrank.com/ko-kr/c/services-health-dental" target="_blank" rel="noopener">https://www.genrank.com/ko-kr/c/services-health-dental</a></li>
+      <li>쇼핑 앱 및 오픈마켓 카테고리 원본: <a href="https://www.genrank.com/ko-kr/c/software-ecommerce-shopping" target="_blank" rel="noopener">https://www.genrank.com/ko-kr/c/software-ecommerce-shopping</a></li>
+    </ul>
   </section>
 
   <section id="summary" aria-labelledby="h-summary">
@@ -896,6 +1033,7 @@ def build_html(d: dict, history: dict, data_out: dict) -> str:
   <section id="methods" aria-labelledby="h-methods">
     <h2 id="h-methods">2. 탐지 방법 5종 비교 — 기저선과 절제 실험</h2>
     <p>같은 이벤트 집합에 다섯 가지 판정 규칙을 적용했습니다: 기저선 <code>|Δrank| ≥ 2</code>, 절제 <em>MAD Robust Z만</em>, 절제 <em>Wilson CI만(엄격)</em>, 제안 <em>Wilson + MAD(기본, abstain)</em>, 제안 <em>Wilson + MAD(엄격)</em>. 범위를 바꾸면 표와 선택한 방법의 상세(혼동행렬·신뢰구간)가 갱신됩니다.</p>
+    <noscript><p class="table-note">JavaScript가 꺼져 있어도 아래 표와 브랜드 판정은 모두 HTML에 미리 렌더링되어 그대로 읽을 수 있습니다. 범위 전환·검색·필터만 JavaScript로 동작합니다.</p></noscript>
 
     <div class="controls" role="group" aria-label="비교 범위 선택">
       <span class="control-label">범위</span>
@@ -1099,7 +1237,10 @@ def build_html(d: dict, history: dict, data_out: dict) -> str:
       <li>치과 카테고리: <a href="https://www.genrank.com/ko-kr/c/services-health-dental" target="_blank" rel="noopener">https://www.genrank.com/ko-kr/c/services-health-dental</a></li>
       <li>쇼핑 앱 및 오픈마켓 카테고리: <a href="https://www.genrank.com/ko-kr/c/software-ecommerce-shopping" target="_blank" rel="noopener">https://www.genrank.com/ko-kr/c/software-ecommerce-shopping</a></li>
       <li>GenRank API v2 문서: <a href="{e(API_DOCS_URL)}" target="_blank" rel="noopener">{e(API_DOCS_URL)}</a></li>
-      <li>GenRank.com: <a href="{e(GENRANK_URL)}" target="_blank" rel="noopener">{e(GENRANK_URL)}</a></li>
+      <li>GenRank.com 방법론: <a href="{e(GENRANK_METHODOLOGY_URL)}" target="_blank" rel="noopener">{e(GENRANK_METHODOLOGY_URL)}</a></li>
+      <li>GenRank.com 한국어 홈: <a href="{e(GENRANK_KO_URL)}" target="_blank" rel="noopener">{e(GENRANK_KO_URL)}</a></li>
+      <li>공모전 안내: <a href="{e(GENRANK_CONTEST_URL)}" target="_blank" rel="noopener">{e(GENRANK_CONTEST_URL)}</a></li>
+      <li>시연 영상 (YouTube): <a href="{e(YOUTUBE_URL)}" target="_blank" rel="noopener">{e(YOUTUBE_URL)}</a></li>
       <li>소스 저장소: <a href="{e(REPO_URL)}" target="_blank" rel="noopener">{e(REPO_URL)}</a></li>
     </ul>
     <p class="table-note">브랜드명 링크는 스냅샷의 브랜드 slug로 만든 GenRank.com 브랜드 페이지(<code>https://www.genrank.com/ko-kr/e/&lt;slug&gt;</code>)입니다. 측정 주차 {e(week_start)}, methodology_version {e(method_version)}.</p>
@@ -1110,7 +1251,7 @@ def build_html(d: dict, history: dict, data_out: dict) -> str:
   <div class="wrap">
     <p><strong>출처: GenRank.com</strong> · {e(DISCLAIMER)}</p>
     <p>측정 주차 {e(week_start)} (직전 {e(previous_week)}) · methodology_version {e(method_version)} · 데이터 수집 2026-12-28 · 정적 생성 {e(generated_at)}</p>
-    <p>이 페이지는 공개 스냅샷만으로 오프라인 생성되었으며 API 키·비밀값·개인정보를 포함하지 않습니다. · <a href="{e(REPO_URL)}" target="_blank" rel="noopener">GitHub 저장소</a></p>
+    <p>이 페이지는 공개 스냅샷만으로 오프라인 생성되었으며 API 키·비밀값·개인정보를 포함하지 않습니다. · <a href="{e(REPO_URL)}" target="_blank" rel="noopener">GitHub 저장소</a> · <a href="{e(YOUTUBE_URL)}" target="_blank" rel="noopener">시연 영상</a> · <a href="{e(GENRANK_KO_URL)}" target="_blank" rel="noopener">GenRank.com</a></p>
   </div>
 </footer>
 <script src="./app.js" defer></script>
@@ -1133,9 +1274,29 @@ def main() -> None:
         json.dumps(data_out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
     )
     (DOCS_DIR / ".nojekyll").write_text("", encoding="utf-8")
+    (DOCS_DIR / "favicon.svg").write_text(FAVICON_SVG, encoding="utf-8")
+    (DOCS_DIR / "robots.txt").write_text(
+        "User-agent: *\nAllow: /\n\nSitemap: " + SITE_URL + "sitemap.xml\n", encoding="utf-8"
+    )
+    lastmod = str(report.get("generated_at", ""))[:10] or "2026-12-28"
+    (DOCS_DIR / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        "  <url>\n"
+        f"    <loc>{SITE_URL}</loc>\n"
+        f"    <lastmod>{lastmod}</lastmod>\n"
+        "    <changefreq>weekly</changefreq>\n"
+        "    <priority>0.9</priority>\n"
+        "  </url>\n"
+        "</urlset>\n",
+        encoding="utf-8",
+    )
     print(f"wrote {DOCS_DIR / 'index.html'} ({len(html_doc.encode('utf-8')):,} bytes)")
     print(f"wrote {DOCS_DIR / 'data.json'} ({(DOCS_DIR / 'data.json').stat().st_size:,} bytes)")
     print(f"wrote {DOCS_DIR / '.nojekyll'}")
+    print(f"wrote {DOCS_DIR / 'favicon.svg'}")
+    print(f"wrote {DOCS_DIR / 'robots.txt'}")
+    print(f"wrote {DOCS_DIR / 'sitemap.xml'}")
 
 
 if __name__ == "__main__":
