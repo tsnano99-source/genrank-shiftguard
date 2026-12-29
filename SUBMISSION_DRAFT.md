@@ -23,7 +23,7 @@
 | --- | --- | --- |
 | 배포 주소 (정적 웹 데모, GitHub Pages) | https://tsnano99-source.github.io/genrank-shiftguard/ | 저장소 반영 완료 · **Pages 활성화만 태승님 2클릭 필요** (아래 10번 체크리스트 1) |
 | GitHub 공개 저장소 | https://github.com/tsnano99-source/genrank-shiftguard | 공개 (main) |
-| 커밋 주소 (정적 웹 데모·문서 반영) | https://github.com/tsnano99-source/genrank-shiftguard/commit/e6b3bd8fabe0e95348d9850b3d6e479dbbdea11d | 푸시 완료 |
+| 커밋 주소 (정적 웹 데모·문서 반영) | https://github.com/tsnano99-source/genrank-shiftguard/commit/62d85fe30cf22219cc97fc9b607f2c6e6643fc9a | 푸시 완료 |
 | 공개 시연 영상 (YouTube 등) | (제출 전 태승님이 30~60초 촬영·업로드 후 링크 입력) | **미완 — 참가자 직접** |
 | 참가 번호 | 0925 | 등록 완료 |
 
@@ -149,7 +149,7 @@ genrank-shiftguard/
 | # | 기준 | 상태 |
 | ---: | --- | --- |
 | 1 | 누구나 쓸 수 있게 배포한 주소 | 저장소 반영 완료 · **Pages 활성화 2클릭 필요** → https://github.com/tsnano99-source/genrank-shiftguard/settings/pages (Branch: `main`, Folder: `/docs`, Save) |
-| 2 | GitHub 공개 저장소의 커밋 주소 | ✅ https://github.com/tsnano99-source/genrank-shiftguard/commit/e6b3bd8fabe0e95348d9850b3d6e479dbbdea11d |
+| 2 | GitHub 공개 저장소의 커밋 주소 | ✅ https://github.com/tsnano99-source/genrank-shiftguard/commit/62d85fe30cf22219cc97fc9b607f2c6e6643fc9a |
 | 3 | 공개 시연 영상 주소(YouTube 등) | ⬜ 태승님 촬영·업로드 후 입력 |
 | 4 | GenRank.com API 사용 | ✅ 공개 API v2 8회 호출(카테고리 2개 × 4 엔드포인트) |
 | 5 | 화면에 `출처: GenRank.com` 표기 및 API 키 비노출 | ✅ 웹 데모 상단·본문·표 하단·푸터 / WPF 화면 / 저장소 스캔 0건 |
@@ -173,7 +173,7 @@ genrank-shiftguard/
 
 **GitHub 저장소 / 커밋**
 > https://github.com/tsnano99-source/genrank-shiftguard
-> https://github.com/tsnano99-source/genrank-shiftguard/commit/e6b3bd8fabe0e95348d9850b3d6e479dbbdea11d
+> https://github.com/tsnano99-source/genrank-shiftguard/commit/62d85fe30cf22219cc97fc9b607f2c6e6643fc9a
 
 **시연 영상**
 > (YouTube 업로드 후 링크 입력)
