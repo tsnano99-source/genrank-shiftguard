@@ -64,17 +64,17 @@
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0">
                     <TextBlock FontSize="15" FontWeight="SemiBold" Foreground="#F1F5F9">
-                        <Run Text="카테고리: "/><Run Text="{Binding CategoryName}"/>
+                        <Run Text="카테고리: "/><Run Text="{Binding CategoryName, Mode=OneWay}"/>
                     </TextBlock>
                     <TextBlock Margin="0,4,0,0" Foreground="#CBD5E1" Text="{Binding EditionText}"/>
                     <TextBlock Margin="0,2,0,0" Foreground="#94A3B8">
                         <Run Text="원본 페이지: "/>
-                        <Hyperlink NavigateUri="{Binding SourceUrl}" RequestNavigate="Hyperlink_RequestNavigate" Foreground="#38BDF8">
-                            <Run Text="{Binding SourceUrl}"/>
+                        <Hyperlink NavigateUri="{Binding SourceUrl, Mode=OneWay}" RequestNavigate="Hyperlink_RequestNavigate" Foreground="#38BDF8">
+                            <Run Text="{Binding SourceUrl, Mode=OneWay}"/>
                         </Hyperlink>
                     </TextBlock>
                     <TextBlock Margin="0,2,0,0" Foreground="#94A3B8">
-                        <Run Text="Wilson 구간 창(/matrix): "/><Run Text="{Binding MatrixWindow}"/>
+                        <Run Text="Wilson 구간 창(/matrix): "/><Run Text="{Binding MatrixWindow, Mode=OneWay}"/>
                     </TextBlock>
                 </StackPanel>
                 <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
