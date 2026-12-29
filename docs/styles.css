@@ -133,6 +133,22 @@ p { margin: 0 0 12px; }
 .genrank-table td:first-child { white-space: nowrap; }
 .genrank-table th[scope="row"] { white-space: nowrap; }
 
+/* ---------- This-week action block ---------- */
+.action-table td, .action-table th { vertical-align: top; }
+.action-table td:last-child { min-width: 280px; }
+.action-table .link-btn { margin: 0 6px 6px 0; }
+.row-link { font-size: 12px; white-space: nowrap; color: var(--muted); border-bottom: 1px dotted var(--muted); }
+.row-link:hover { color: var(--text); border-bottom-color: var(--text); }
+.memo { margin: 10px 0 6px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 8px 0; }
+.memo summary { cursor: pointer; font-size: 13.5px; font-weight: 600; }
+.memo-text {
+  font-family: var(--mono); font-size: 12px; line-height: 1.55; white-space: pre-wrap;
+  background: #f7f8f6; border: 1px solid var(--line-soft); padding: 10px 12px; margin: 10px 0;
+  overflow-x: auto;
+}
+.copy-status { font-size: 12.5px; color: var(--muted); margin-left: 8px; }
+.brand-table tr.is-current td, .brand-table tr.is-current th { background: #eef4ef; font-weight: 600; }
+
 /* ---------- KPI row (no cards, thin rules only) ---------- */
 .kpi-grid {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

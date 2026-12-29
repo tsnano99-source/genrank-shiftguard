@@ -59,6 +59,10 @@ public sealed class ShiftGuardClient : IDisposable
     public long TotalRequests => CacheHits + CacheMisses;
     public double HitRate => TotalRequests == 0 ? 0.0 : (double)CacheHits / TotalRequests;
 
+    /// <summary>When true, the next requests skip the disk cache and read GenRank.com again
+    /// (used when the cached edition is older than the current measurement week).</summary>
+    public bool ForceRefresh { get; set; }
+
     public ShiftGuardClient(string? cacheDirectory = null, bool offline = false, HttpMessageHandler? handler = null)
     {
         _offline = offline;
@@ -132,7 +136,7 @@ public sealed class ShiftGuardClient : IDisposable
         await _gate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            if (File.Exists(cachePath))
+            if (!ForceRefresh && File.Exists(cachePath))
             {
                 CacheHits++;
                 string cachedJson = await File.ReadAllTextAsync(cachePath, ct).ConfigureAwait(false);

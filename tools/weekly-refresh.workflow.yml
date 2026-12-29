@@ -1,0 +1,60 @@
+name: Weekly GenRank refresh
+
+# Every Monday 00:10 KST (Sunday 15:10 UTC), shortly after GenRank.com publishes
+# the new weekly measurement (week_start = Sunday, KST).
+# Needs the repository secret GENRANK_API_KEY; without it the refresh step exits
+# cleanly without any network call and nothing is committed.
+on:
+  schedule:
+    - cron: "10 15 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-genrank-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    env:
+      GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Unit tests (offline, 62 tests)
+        run: python3 -m unittest discover -s shiftguard_core -p "test_*.py"
+
+      - name: Check for a newer measurement week and refresh snapshots
+        run: python3 -m shiftguard_core.refresh --if-new
+
+      - name: Rebuild backtest, docs and OG image if snapshots changed
+        run: |
+          if git diff --quiet -- data/snapshots data/selection*.json; then
+            echo "no new measurement week — nothing to rebuild"
+            exit 0
+          fi
+          python3 -m shiftguard_core.backtest --runs 5
+          python3 tools/build_docs.py
+          python3 -m pip install --quiet pillow
+          python3 tools/make_og_image.py
+
+      - name: Commit and push when something changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data docs
+          if git diff --cached --quiet; then
+            echo "no changes to commit"
+          else
+            git commit -m "data: weekly GenRank snapshot refresh"
+            git push
+          fi

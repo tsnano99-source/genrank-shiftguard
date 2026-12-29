@@ -333,6 +333,47 @@
     applyFilter();
   }
 
+  /* ---------- Weekly memo copy button (works without data.json) ---------- */
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function wireCopyButtons() {
+    $all('[data-copy-target]').forEach(function (btn) {
+      btn.addEventListener('click', safe(function () {
+        var target = document.getElementById(btn.getAttribute('data-copy-target'));
+        if (!target) { return; }
+        var text = target.textContent || '';
+        var status = document.getElementById('copy-status');
+        function done(ok) {
+          if (status) {
+            status.textContent = ok
+              ? '복사했습니다. 팀 메신저에 붙여 넣으세요.'
+              : '복사하지 못했습니다. 메모 텍스트를 직접 선택해 복사해 주세요.';
+          }
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(legacyCopy(text)); });
+        } else {
+          done(legacyCopy(text));
+        }
+      }));
+    });
+  }
+
   /* ---------- data.json loading with timeout, validation and retry ---------- */
   function degrade() {
     DATA = null;
@@ -389,6 +430,7 @@
 
   function init() {
     try { wireBrandControls(); } catch (e) { /* static tables remain */ }
+    try { wireCopyButtons(); } catch (e) { /* copy button stays inert */ }
     try { setVariantControlsEnabled(false); } catch (e) { /* ignore */ }
     loadData(false);
   }

@@ -134,7 +134,7 @@ genrank-shiftguard/
   - 만점 항목(6/6): 실제 API 데이터 · 첫 화면 설명 · 구체적 문구 · 정적 HTML · 측정 주 · API 키 비노출
   - 보강 여지: GenRank.com 연결 7.5/10 · 안정성 4.5/10 · 검색 노출 4/10 · 핵심 기능 3/10
 - **오늘 남은 재심사 1회**: 커밋·문서 보강 후 다시 제출하면 하루 한 번 더 심사합니다(같은 날 또 제출하면 다음 날 0시부터 마지막 제출작을 심사).
-- **보강 내용(이번 재제출)**: `og-image.png`(1200×630) · Open Graph/Twitter 카드 · canonical · JSON-LD · `robots.txt` · `sitemap.xml`, GenRank.com이 측정하는 것·API 연결 섹션, `app.js` 타임아웃·검증·재시도·정적 폴백, README 링크·아키텍처·빠른 시작 정리.
+- **보강 내용(이번 재제출)**: `og-image.png`(1200×630) · Open Graph/Twitter 카드 · canonical · JSON-LD · `robots.txt` · `sitemap.xml`, 브랜드별 `/b/<slug>/` 40개 · 카테고리별 `/c/<key>/` 2개 개별 페이지, 첫 화면 `이번 주 바로 확인` 표 + `이번 주 점검 메모` 복사, GenRank.com이 측정하는 것·API 연결 섹션, `app.js` 타임아웃·검증·재시도·정적 폴백, `refresh.py` + GitHub Actions 주간 자동 갱신 워크플로 템플릿(`tools/weekly-refresh.workflow.yml`; 새 측정 주 감지 시 강제 재수집, WPF 앱도 캐시 주차가 오래되면 재조회), README 링크·아키텍처·API 경로·빠른 시작 정리.
 
 ## 10. 제출 전 체크리스트 (GenRank 2027 예선 기준)
 

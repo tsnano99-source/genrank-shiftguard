@@ -180,13 +180,15 @@ class GenRankClient:
         self.requests_log: list[dict[str, Any]] = []
 
     # ------------------------------------------------------------------ public reads
-    def get(self, path: str, params: Mapping[str, Any] | None = None) -> ApiResponse:
+    def get(self, path: str, params: Mapping[str, Any] | None = None, force: bool = False) -> ApiResponse:
+        """GET one endpoint. With force=True the local cache/snapshot is skipped and a fresh
+        network response is fetched (then written back to the cache for the next run)."""
         params = {k: v for k, v in (params or {}).items() if v is not None}
         key = request_key(path, params)
         url = build_url(self.base_url, path, params)
 
         cache_file = self.cache_dir / key
-        if cache_file.exists():
+        if not force and cache_file.exists():
             envelope = json.loads(cache_file.read_text(encoding="utf-8"))
             self.stats.cache_hits += 1
             resp = ApiResponse(
@@ -201,7 +203,7 @@ class GenRankClient:
             self._log(resp)
             return resp
 
-        if self.snapshot_dir:
+        if not force and self.snapshot_dir:
             snap_file = self.snapshot_dir / key
             if snap_file.exists():
                 envelope = json.loads(snap_file.read_text(encoding="utf-8"))
@@ -242,17 +244,17 @@ class GenRankClient:
         return resp
 
     # ------------------------------------------------------------------ endpoints
-    def categories(self, q: str | None = None, language: str = "ko", limit: int | None = None) -> ApiResponse:
-        return self.get("/categories", {"language": language, "q": q, "limit": limit})
+    def categories(self, q: str | None = None, language: str = "ko", limit: int | None = None, force: bool = False) -> ApiResponse:
+        return self.get("/categories", {"language": language, "q": q, "limit": limit}, force=force)
 
-    def rankings(self, category_key: str, language: str = "ko", week: str | None = None, limit: int | None = None) -> ApiResponse:
-        return self.get(f"/categories/{category_key}/rankings", {"language": language, "week": week, "limit": limit})
+    def rankings(self, category_key: str, language: str = "ko", week: str | None = None, limit: int | None = None, force: bool = False) -> ApiResponse:
+        return self.get(f"/categories/{category_key}/rankings", {"language": language, "week": week, "limit": limit}, force=force)
 
-    def history(self, category_key: str, language: str = "ko", weeks: int | None = None, top: int | None = None, entity: str | None = None) -> ApiResponse:
-        return self.get(f"/categories/{category_key}/history", {"language": language, "weeks": weeks, "top": top, "entity": entity})
+    def history(self, category_key: str, language: str = "ko", weeks: int | None = None, top: int | None = None, entity: str | None = None, force: bool = False) -> ApiResponse:
+        return self.get(f"/categories/{category_key}/history", {"language": language, "weeks": weeks, "top": top, "entity": entity}, force=force)
 
-    def matrix(self, category_key: str, language: str = "ko", limit: int | None = None) -> ApiResponse:
-        return self.get(f"/categories/{category_key}/matrix", {"language": language, "limit": limit})
+    def matrix(self, category_key: str, language: str = "ko", limit: int | None = None, force: bool = False) -> ApiResponse:
+        return self.get(f"/categories/{category_key}/matrix", {"language": language, "limit": limit}, force=force)
 
     # ------------------------------------------------------------------ internals
     def _log(self, resp: ApiResponse) -> None:

@@ -36,6 +36,8 @@ public sealed class MainWindowViewModel : ObservableObject
     private string _statusText = "준비";
     private string _cacheStatusText = "";
     private bool _isBusy;
+    private bool _newWeekChecked;
+    private bool _pendingNewWeekReload;
     private int _signalCount;
     private int _noiseCount;
     private int _insufficientCount;
@@ -87,12 +89,17 @@ public sealed class MainWindowViewModel : ObservableObject
 
     public string SummaryText => $"Signal {SignalCount} · Noise {NoiseCount} · 표본 부족 {InsufficientCount}";
 
-    /// <summary>Loads the three endpoints through the bounded channel and classifies the latest edition.</summary>
-    public async Task LoadAsync(CancellationToken ct = default)
+    /// <summary>Loads the three endpoints through the bounded channel and classifies the latest edition.
+    /// With forceRefresh=true the disk cache is skipped and GenRank.com is read again
+    /// (used once on startup when the cached week is older than the current Sunday, KST).</summary>
+    public async Task LoadAsync(CancellationToken ct = default, bool forceRefresh = false)
     {
         if (IsBusy) return;
         IsBusy = true;
-        StatusText = "GenRank.com 공개 스냅샷을 불러오는 중…";
+        _client.ForceRefresh = forceRefresh;
+        StatusText = forceRefresh
+            ? "새 측정 주가 있어 GenRank.com에서 다시 읽어 갱신하는 중…"
+            : "GenRank.com 공개 스냅샷을 불러오는 중…";
         var sw = Stopwatch.StartNew();
         try
         {
@@ -134,6 +141,15 @@ public sealed class MainWindowViewModel : ObservableObject
             double elapsedMs = sw.Elapsed.TotalMilliseconds;
             string cacheText = $"캐시 적중 {_client.CacheHits}/{_client.TotalRequests} ({_client.HitRate:P0}) · 네트워크 호출 {_client.NetworkRequests}회 · 계산 {elapsedMs:0} ms";
             _uiInvoke(() => Apply(snapshot, cacheText, elapsedMs));
+            if (forceRefresh)
+            {
+                _newWeekChecked = true;
+            }
+            else if (!_newWeekChecked && NeedsNewWeekReload(snapshot.Meta.WeekStart))
+            {
+                _newWeekChecked = true;
+                _pendingNewWeekReload = true;
+            }
         }
         catch (Exception ex)
         {
@@ -144,7 +160,29 @@ public sealed class MainWindowViewModel : ObservableObject
         finally
         {
             _uiInvoke(() => IsBusy = false);
+            _client.ForceRefresh = false;
+            if (_pendingNewWeekReload)
+            {
+                _pendingNewWeekReload = false;
+                _uiInvoke(() => { _ = LoadAsync(ct, forceRefresh: true); });
+            }
         }
+    }
+
+    /// <summary>Most recent weekly measurement date (Sunday) expected from GenRank.com, in KST.</summary>
+    private static string LatestExpectedWeekStart()
+    {
+        DateTime kstNow = DateTime.UtcNow.AddHours(9);
+        int daysSinceSunday = (int)kstNow.DayOfWeek; // Sunday = 0
+        return kstNow.Date.AddDays(-daysSinceSunday).ToString("yyyy-MM-dd");
+    }
+
+    /// <summary>True when the loaded edition is older than this week and a fresh read can bring a new week.</summary>
+    private static bool NeedsNewWeekReload(string cachedWeekStart)
+    {
+        if (string.IsNullOrWhiteSpace(cachedWeekStart)) return false;
+        if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("GENRANK_API_KEY"))) return false;
+        return string.CompareOrdinal(cachedWeekStart, LatestExpectedWeekStart()) < 0;
     }
 
     private SnapshotResult BuildSnapshot(PipelineState state)
@@ -337,7 +375,9 @@ public sealed class MainWindowViewModel : ObservableObject
         InsufficientCount = snapshot.Items.Count(i => i.Label == ShiftClassification.InsufficientSample);
         CacheStatusText = cacheText;
         LastElapsedMs = elapsedMs;
-        StatusText = $"완료: {snapshot.Items.Count}개 브랜드 · 총 {snapshot.Meta.TotalRankedBrands}개 중 상위 {snapshot.Items.Count}개 표시";
+        StatusText = snapshot.Items.Count == 0
+            ? "결과 없음: 이번 주차 상위 브랜드가 비어 있습니다. 새로고침을 다시 시도하세요."
+            : $"완료: {snapshot.Items.Count}개 브랜드 · 총 {snapshot.Meta.TotalRankedBrands}개 중 상위 {snapshot.Items.Count}개 표시";
         OnPropertyChanged(nameof(SummaryText));
         OnPropertyChanged(nameof(EditionText));
         IsBusy = false;

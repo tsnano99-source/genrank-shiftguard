@@ -19,7 +19,10 @@ from __future__ import annotations
 import glob
 import html
 import json
+import shutil
+from datetime import date, timedelta
 from pathlib import Path
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
 REPORT_PATH = ROOT / "data" / "multi_category_backtest_report.json"
@@ -52,6 +55,33 @@ FAVICON_SVG = (
 
 CATEGORY_ORDER = ["services-health-dental", "software-ecommerce-shopping"]
 SCOPE_ORDER = CATEGORY_ORDER + ["pooled"]
+BRAND_DIR = "b"
+CATEGORY_DIR = "c"
+
+
+def brand_href(slug: str) -> str:
+    """Relative URL (from the main report) of a brand's own static page."""
+    return "./" + BRAND_DIR + "/" + quote(str(slug), safe="") + "/"
+
+
+def brand_href_from_category(slug: str) -> str:
+    return "../../" + BRAND_DIR + "/" + quote(str(slug), safe="") + "/"
+
+
+def category_href(category_key: str) -> str:
+    return "./" + CATEGORY_DIR + "/" + quote(str(category_key), safe="") + "/"
+
+
+def category_href_from_brand(category_key: str) -> str:
+    return "../../" + CATEGORY_DIR + "/" + quote(str(category_key), safe="") + "/"
+
+
+def next_week_start(week_start: str) -> str:
+    try:
+        return (date.fromisoformat(week_start) + timedelta(days=7)).isoformat()
+    except ValueError:
+        return ""
+
 
 VARIANTS = [
     ("baseline_delta2", "기저선: |Δrank| ≥ 2", "기준선"),
@@ -339,7 +369,8 @@ def brand_rows_html(items: list, weeks: list, series: dict) -> str:
             f'<tr data-label="{e(label)}" data-search="{e(item_search_text(it))}">'
             f'<td class="num">{it["rank"]}</td>'
             f'<td class="spark-cell">{sparkline_html(weeks, ranks)}</td>'
-            f'<td><a href="{e(it["public_url"])}" target="_blank" rel="noopener">{e(it["name"])}</a></td>'
+            f'<td><a href="{e(it["public_url"])}" target="_blank" rel="noopener">{e(it["name"])}</a> '
+            f'<a class="row-link" href="{e(brand_href(it.get("slug", "")))}">11주 리포트</a></td>'
             f'<td class="num">{e(d["prev_cur"])}</td>'
             f'<td class="num">{e(d["delta"])}</td>'
             f'<td class="num">{e(d["score"])}</td>'
@@ -463,6 +494,446 @@ def build_data_out(d: dict, history: dict) -> dict:
     }
 
 
+def subpage_head(title: str, description: str, canonical: str, jsonld: dict) -> str:
+    jsonld_text = json.dumps(jsonld, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return f"""<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(title)}</title>
+<meta name="description" content="{e(description)}">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#fbfbf9">
+<link rel="canonical" href="{e(canonical)}">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GenRank ShiftGuard">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(description)}">
+<meta property="og:url" content="{e(canonical)}">
+<meta property="og:image" content="{e(OG_IMAGE_URL)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{e(OG_IMAGE_ALT)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{e(title)}">
+<meta name="twitter:description" content="{e(description)}">
+<meta name="twitter:image" content="{e(OG_IMAGE_URL)}">
+<link rel="stylesheet" href="../../styles.css">
+<script type="application/ld+json">{jsonld_text}</script>
+</head>"""
+
+
+def subpage_footer(generated_at: str, week_start: str, method_version: str) -> str:
+    return f"""<footer class="site-footer">
+  <div class="wrap">
+    <p><strong>출처: GenRank.com</strong> · {e(DISCLAIMER)}</p>
+    <p>측정 주차 {e(week_start)} · methodology_version {e(method_version)} · 정적 생성 {e(generated_at)} · <a href="../../">전체 리포트</a> · <a href="{e(GENRANK_KO_URL)}" target="_blank" rel="noopener">GenRank.com</a></p>
+    <p>이 페이지는 공개 스냅샷만으로 오프라인 생성되었으며 API 키·비밀값·개인정보를 포함하지 않습니다.</p>
+  </div>
+</footer>
+</body>
+</html>
+"""
+
+
+def build_this_week_html(d: dict, week_start: str, previous_week: str, method_version: str) -> str:
+    """First-screen 'what to check this week' block built only from the real latest edition."""
+    rows = []
+    memo_lines = [
+        f"[GenRank ShiftGuard 주간 점검 메모 — 측정 주 {week_start} (methodology {method_version})]",
+        "출처: GenRank.com 공개 API v2 (한국어 지수)",
+    ]
+    for ck in CATEGORY_ORDER:
+        c = d["categories"][ck]
+        lv = c["latest_edition_view"]
+        counts = lv["label_counts"]
+        cat_name = c["category"]["name"]
+        cat_url = c["category"]["public_url"]
+        signals = [it for it in lv["items"] if it["label"] == "SIGNAL"]
+        if signals:
+            parts = []
+            acts = []
+            for it in signals:
+                z = it.get("robust_z")
+                if z is not None:
+                    zbit = f"Robust Z {z:.3f}"
+                elif it.get("robust_status") == "zero_mad_shift":
+                    zbit = "MAD=0 이탈(zero_mad_shift)"
+                else:
+                    zbit = f"robust_status {it.get('robust_status')}"
+                w = it.get("wilson_self")
+                wbit = f"자기 Wilson 95% CI {wilson_text(w)}" if w else "자기 Wilson 구간 없음"
+                sep = it.get("wilson_separated")
+                sepbit = "분리 확인" if sep is True else ("구간 중첩" if sep is False else "비교 구간 없음 → abstain 발화")
+                move = f'직전 {it["previous_rank"]}위→{it["rank"]}위, Δ{it["delta_rank"]:+d}' if it.get("previous_rank") is not None else f'신규 {it["rank"]}위'
+                parts.append(
+                    f'<a href="{e(it["public_url"])}" target="_blank" rel="noopener">{e(it["name"])}</a> '
+                    f'{it["rank"]}위 ({move})'
+                )
+                acts.append(
+                    f'<a class="link-btn is-primary" href="{e(it["public_url"])}" target="_blank" rel="noopener">GenRank.com에서 {e(it["name"])} 보기</a> '
+                    f'<a class="link-btn" href="{e(brand_href(it["slug"]))}">11주 리포트</a> '
+                    f'<a class="link-btn" href="{e(category_href(ck))}">{e(cat_name)} 카테고리</a>'
+                )
+                memo_lines.append(
+                    f"- {cat_name}: SIGNAL {len(signals)} — {it['name']} {it['rank']}위 (직전 {it.get('previous_rank')} → {it['rank']}, Δ{it['delta_rank']:+d}; {zbit}; {wbit}; {sepbit})"
+                )
+                memo_lines.append(f"  GenRank.com 원본: {it['public_url']}")
+            verdict = f'SIGNAL {counts.get("SIGNAL", 0)}건 — ' + " · ".join(parts)
+            action_cell = " ".join(acts)
+        else:
+            verdict = (
+                f'SIGNAL 0건 · NOISE {counts.get("NOISE", 0)} · 표본 부족 {counts.get("INSUFFICIENT_SAMPLE", 0)} '
+                '— 모두 <code>|Δrank| &lt; 2</code> 또는 <code>|Z| &lt; 3.5</code>로 이번 주 대응 불필요'
+            )
+            action_cell = (
+                f'<a class="link-btn" href="{e(category_href(ck))}">{e(cat_name)} 카테고리 리포트</a> '
+                f'<a class="link-btn" href="{e(cat_url)}" target="_blank" rel="noopener">GenRank.com 원본 페이지</a>'
+            )
+            memo_lines.append(
+                f"- {cat_name}: SIGNAL 0 · NOISE {counts.get('NOISE', 0)} · 표본 부족 {counts.get('INSUFFICIENT_SAMPLE', 0)} — 이번 주 대응 불필요"
+            )
+        rows.append(
+            f'<tr><th scope="row">{e(cat_name)}<br><code>{e(ck)}</code></th>'
+            f'<td>{verdict}</td><td>{action_cell}</td></tr>'
+        )
+    base = d["pooled"]["metrics"]["baseline_delta2"]
+    prop = d["pooled"]["metrics"]["combined_default"]
+    memo_lines.append(
+        f"- 통합 백테스트(2개 카테고리·11주): 오경보율 {pct(base['false_alarm_rate']['rate'])} → {pct(prop['false_alarm_rate']['rate'])} "
+        f"({prop['false_alarm_rate']['count']}/{prop['false_alarm_rate']['total']}), 정밀도 {pct(prop['precision']['rate'])}, "
+        f"재현율 {pct(prop['recall']['rate'])} ({prop['recall']['count']}/{prop['recall']['total']}) — 목표(≥40% 감소) 미달 포함"
+    )
+    memo_lines.append(f"- 리포트: {SITE_URL}")
+    memo = "\n".join(memo_lines)
+    nxt = next_week_start(week_start)
+    return f"""  <section id="this-week" aria-labelledby="h-this-week">
+    <h2 id="h-this-week">이번 주(측정 주 {e(week_start)}) 바로 확인</h2>
+    <p><strong>쓰는 순간:</strong> 매주 월요일 오전, GenRank.com 주간 측정이 새로 갱신된 직후 쇼핑 앱·오픈마켓 또는 치과 카테고리 담당 마케터가 이 페이지를 열어 이번 주에 크게 움직인 브랜드와 통계 근거(Robust Z, Wilson 95% CI)를 확인하고, GenRank.com의 브랜드 페이지에서 AI 답변 언급률을 점검합니다. 단순 규칙 <code>|Δrank| ≥ 2</code>가 내던 경보를 통계로 걸러 대응할 신호만 남깁니다.</p>
+    <div class="table-wrap">
+      <table class="action-table">
+        <thead>
+          <tr><th scope="col">카테고리</th><th scope="col">이번 주 판정 (기본 정책: Wilson + MAD, abstain)</th><th scope="col">바로 할 일</th></tr>
+        </thead>
+        <tbody>
+          {''.join(rows)}
+        </tbody>
+      </table>
+    </div>
+    <details class="memo">
+      <summary>이번 주 점검 메모 — 복사해서 팀에 공유하기</summary>
+      <pre id="weekly-memo" class="memo-text">{e(memo)}</pre>
+      <button type="button" class="link-btn" data-copy-target="weekly-memo">메모 복사</button>
+      <span class="copy-status" id="copy-status" role="status" aria-live="polite"></span>
+    </details>
+    <p class="table-note">다음 측정 주: {e(nxt)}(일) 예정. 새 측정 주가 나오면 이 리포트와 브랜드·카테고리 페이지가 주간 자동 갱신(<code>tools/weekly-refresh.workflow.yml</code>)으로 다시 생성됩니다. 측정 주차 {e(week_start)}, methodology_version {e(method_version)}, <strong>출처: GenRank.com</strong>.</p>
+  </section>
+"""
+
+
+def build_brand_page_html(d: dict, ck: str, item: dict, weeks: list, series: dict, generated_at: str) -> str:
+    c = d["categories"][ck]
+    lv = c["latest_edition_view"]
+    week_start = lv["week_start"]
+    prev_week = lv["previous_week"]
+    method_version = lv["methodology_version"]
+    cat_name = c["category"]["name"]
+    slug = item["slug"]
+    name = item["name"]
+    disp = item_display(item)
+    rank = item["rank"]
+    prev = item.get("previous_rank")
+    delta = item.get("delta_rank")
+    if prev is not None:
+        move = f"직전 {prev}위 → {rank}위 (Δ{delta_text(delta)})"
+        lead_move = f"직전 주차({prev_week}) {prev}위에서 {rank}위로 변동(Δ{delta_text(delta)})했습니다"
+    else:
+        move = f"신규 {rank}위 (직전 주차 순위 없음)"
+        lead_move = f"직전 주차 순위 없이 {rank}위로 새로 진입했습니다"
+    canonical = SITE_URL + BRAND_DIR + "/" + quote(slug, safe="") + "/"
+    title = f"{name} — GenRank.com AI 추천 순위 {rank}위 · 판정 {disp['label']} ({cat_name}, {week_start}) | GenRank ShiftGuard"
+    description = (
+        f"{name}({cat_name}) GenRank.com AI 추천 순위 {week_start} 측정 주차 {rank}위, {move}. "
+        f"판정 {disp['label']} — {disp['reasons']}. Robust Z {disp['z']}, Wilson 95% CI {disp['wilson']}. "
+        f"측정 주차 {week_start}, methodology {method_version}. 출처: GenRank.com"
+    )
+    ranks = series.get(slug, {})
+    week_rows = "".join(
+        f'<tr><th scope="row">{e(wk)}</th><td class="num">{ranks.get(wk) if ranks.get(wk) is not None else "—"}</td></tr>'
+        for wk in weeks
+    )
+    sibling_rows = []
+    for other in lv["items"]:
+        other_disp = item_display(other)
+        badge = f'<span class="{LABEL_CLASS.get(other["label"], "badge")}">{e(other_disp["label"])}</span>'
+        if other["slug"] == slug:
+            label_cell = f'{other["rank"]}위 {e(other["name"])} <span class="muted">(이 브랜드)</span>'
+            row_style = ' class="is-current"'
+        else:
+            label_cell = f'{other["rank"]}위 <a href="{e(brand_href_from_category(other["slug"]))}">{e(other["name"])}</a>'
+            row_style = ""
+        sibling_rows.append(
+            f'<tr{row_style}><th scope="row">{label_cell}</th><td>{badge}</td>'
+            f'<td class="num">{e(other_disp["prev_cur"])}</td><td class="num">{e(other_disp["delta"])}</td>'
+            f'<td class="num">{e(other_disp["z"])}</td><td class="num">{e(other_disp["wilson"])}</td></tr>'
+        )
+    jsonld = {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "url": canonical,
+        "name": title,
+        "description": description,
+        "inLanguage": "ko-KR",
+        "dateModified": generated_at,
+        "about": {"@type": "Thing", "name": f"{name} — GenRank.com {cat_name}", "sameAs": item["public_url"]},
+        "license": "https://opensource.org/licenses/MIT",
+        "citation": [item["public_url"], c["category"]["public_url"], GENRANK_METHODOLOGY_URL],
+    }
+    head = subpage_head(title, description, canonical, jsonld)
+    return f"""{head}
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <div class="brand">
+      <a class="brand-name" href="../../" style="border-bottom:none">GenRank ShiftGuard</a>
+      <span class="brand-sub">브랜드별 주간 순위 변동 리포트</span>
+    </div>
+    <nav class="site-nav" aria-label="이동">
+      <a href="../../">전체 리포트</a>
+      <a href="{e(category_href_from_brand(ck))}">{e(cat_name)} 카테고리</a>
+      <a href="{e(item["public_url"])}" target="_blank" rel="noopener">GenRank.com 원본</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+  <section class="hero" aria-labelledby="page-title">
+    <p class="eyebrow">GenRank.com 공개 API v2 · {e(cat_name)} · 측정 주차 {e(week_start)} · methodology {e(method_version)}</p>
+    <h1 id="page-title">{e(name)} — GenRank.com AI 추천 순위 {rank}위 · {e(disp["label"])}</h1>
+    <p class="lead">{e(cat_name)} 카테고리에서 <strong>{e(name)}</strong>은(는) {e(week_start)} 측정 주차에 <strong>{rank}위</strong>이며 {lead_move}. 통계 판정은 <strong>{e(disp["label"])}</strong> — {e(disp["reasons"])}. 판정 규칙은 Wilson 95% 신뢰구간 + MAD Robust Z-score(기본 정책, 구간 없으면 abstain)입니다. 출처: GenRank.com.</p>
+    <dl class="meta-grid">
+      <div><dt>측정 주차 (week_start)</dt><dd><strong>{e(week_start)}</strong> (직전 {e(prev_week)})</dd></div>
+      <div><dt>순위 (직전 → 현재)</dt><dd><strong>{e(disp["prev_cur"])}</strong></dd></div>
+      <div><dt>Δrank</dt><dd>{e(disp["delta"])}</dd></div>
+      <div><dt>점수</dt><dd>{e(disp["score"])}</dd></div>
+      <div><dt>판정</dt><dd><span class="{LABEL_CLASS.get(item["label"], "badge")}">{e(disp["label"])}</span></dd></div>
+      <div><dt>데이터 출처</dt><dd><strong>출처: GenRank.com</strong></dd></div>
+    </dl>
+    <p class="disclaimer">{e(DISCLAIMER)} · <strong>{e(ATTRIBUTION)}</strong></p>
+    <p class="hero-links">
+      <a class="link-btn is-primary" href="{e(item["public_url"])}" target="_blank" rel="noopener">GenRank.com에서 {e(name)} 보기</a>
+      <a class="link-btn" href="{e(category_href_from_brand(ck))}">{e(cat_name)} 카테고리 리포트</a>
+      <a class="link-btn" href="../../">전체 리포트</a>
+    </p>
+  </section>
+
+  <section id="verdict" aria-labelledby="h-verdict">
+    <h2 id="h-verdict">1. 판정 근거 ({e(week_start)})</h2>
+    <div class="table-wrap">
+      <table>
+        <tbody>
+          <tr><th scope="row">판정</th><td><span class="{LABEL_CLASS.get(item["label"], "badge")}">{e(disp["label"])}</span></td></tr>
+          <tr><th scope="row">판정 사유</th><td>{e(disp["reasons"])}</td></tr>
+          <tr><th scope="row">판정 규칙 (제안 기본)</th><td>{e(RULES["combined_default"])}</td></tr>
+          <tr><th scope="row">MAD Robust Z-score</th><td>{e(disp["z"])} (임계값 |Z| ≥ 3.5, 이력 4주 이상)</td></tr>
+          <tr><th scope="row">Wilson 95% CI (자기 언급률)</th><td>{e(disp["wilson"])}</td></tr>
+          <tr><th scope="row">Wilson 분리 (경쟁 브랜드 대비)</th><td>{e(disp["sep"])}</td></tr>
+          <tr><th scope="row">이번 주 카테고리 SIGNAL 수</th><td>{lv["label_counts"].get("SIGNAL", 0)}건 (NOISE {lv["label_counts"].get("NOISE", 0)} · 표본 부족 {lv["label_counts"].get("INSUFFICIENT_SAMPLE", 0)})</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">Wilson 구간은 <code>/matrix</code> 최근 4주 창 기준이며, 데이터 옆 표기와 함께 원본 주소를 병기했습니다. 측정 주차 {e(week_start)}, methodology_version {e(method_version)}, 출처: GenRank.com.</p>
+  </section>
+
+  <section id="history" aria-labelledby="h-history">
+    <h2 id="h-history">2. {e(len(weeks))}주 순위 이력</h2>
+    <p>2026-10-18부터 {e(week_start)}까지 유지 주차 {e(len(weeks))}개의 실제 순위입니다(세로 범위는 이 브랜드의 최고·최저 순위 기준, 위가 상위).</p>
+    <p>{sparkline_html(weeks, ranks)}</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">측정 주차 (week_start)</th><th scope="col" class="num">순위</th></tr></thead>
+        <tbody>{week_rows}</tbody>
+      </table>
+    </div>
+    <p class="table-note">출처: GenRank.com · GenRank 순위는 AI 추천 언급 기준이며 제품 품질·매출 순위가 아닙니다.</p>
+  </section>
+
+  <section id="category-brands" aria-labelledby="h-siblings">
+    <h2 id="h-siblings">3. 같은 카테고리({e(cat_name)}) 상위 20위 판정</h2>
+    <div class="table-wrap">
+      <table class="brand-table">
+        <thead><tr><th scope="col">순위 · 브랜드</th><th scope="col">판정</th><th scope="col" class="num">직전→현재</th><th scope="col" class="num">Δ</th><th scope="col" class="num">Robust Z</th><th scope="col" class="num">Wilson 95% CI (자기)</th></tr></thead>
+        <tbody>{''.join(sibling_rows)}</tbody>
+      </table>
+    </div>
+    <p class="table-note">각 브랜드 이름을 누르면 해당 브랜드의 개별 리포트로 이동합니다. 카테고리 전체 요약은 <a href="{e(category_href_from_brand(ck))}">{e(cat_name)} 카테고리 리포트</a>에 있습니다.</p>
+  </section>
+
+  <section id="sources" aria-labelledby="h-sources">
+    <h2 id="h-sources">4. 데이터 출처와 링크</h2>
+    <ul class="link-list">
+      <li>{e(name)} GenRank.com 원본 페이지: <a href="{e(item["public_url"])}" target="_blank" rel="noopener">{e(item["public_url"])}</a></li>
+      <li>{e(cat_name)} GenRank.com 카테고리 페이지: <a href="{e(c["category"]["public_url"])}" target="_blank" rel="noopener">{e(c["category"]["public_url"])}</a></li>
+      <li>GenRank.com 방법론: <a href="{e(GENRANK_METHODOLOGY_URL)}" target="_blank" rel="noopener">{e(GENRANK_METHODOLOGY_URL)}</a></li>
+      <li>GenRank API v2 문서: <a href="{e(API_DOCS_URL)}" target="_blank" rel="noopener">{e(API_DOCS_URL)}</a></li>
+      <li>전체 리포트: <a href="../../">{e(SITE_URL)}</a></li>
+    </ul>
+    <p class="table-note">이 페이지의 수치는 2026-12-28에 수집한 GenRank.com 공개 API v2 스냅샷(<code>data/snapshots/</code>)만으로 계산했으며 지어낸 값은 없습니다.</p>
+  </section>
+</main>
+{subpage_footer(generated_at, week_start, method_version)}"""
+
+
+def build_category_page_html(d: dict, ck: str, history: dict, generated_at: str) -> str:
+    c = d["categories"][ck]
+    lv = c["latest_edition_view"]
+    week_start = lv["week_start"]
+    prev_week = lv["previous_week"]
+    method_version = lv["methodology_version"]
+    cat_name = c["category"]["name"]
+    cat_url = c["category"]["public_url"]
+    canonical = SITE_URL + CATEGORY_DIR + "/" + quote(ck, safe="") + "/"
+    base = c["metrics"]["baseline_delta2"]
+    prop = c["metrics"]["combined_default"]
+    mad = c["metrics"]["mad_only"]
+    strict = c["metrics"]["combined_strict"]
+    cov = c["coverage"]
+    rho_vals = [s["spearman_rho"] for s in c.get("spearman_by_transition", []) if s.get("spearman_rho") is not None]
+    if rho_vals:
+        rho_sorted = sorted(rho_vals)
+        mid = len(rho_sorted) // 2
+        rho_med = rho_sorted[mid] if len(rho_sorted) % 2 else (rho_sorted[mid - 1] + rho_sorted[mid]) / 2
+        rho_text = f"{rho_med:.3f} ({min(rho_vals):.3f}–{max(rho_vals):.3f}, {len(rho_vals)}개 전환)"
+    else:
+        rho_text = "—"
+    title = f"{cat_name} — GenRank.com AI 추천 순위 주간 변동 판정 리포트 ({week_start}) | GenRank ShiftGuard"
+    description = (
+        f"GenRank.com {cat_name} 카테고리({ck}) {week_start} 측정 주차 백테스트. 기저선 |Δrank|≥2 오경보율 {pct(base['false_alarm_rate']['rate'])} → "
+        f"제안 Wilson+MAD {pct(prop['false_alarm_rate']['rate'])}, 정밀도 {pct(prop['precision']['rate'])}, 재현율 {pct(prop['recall']['rate'])}. "
+        f"SIGNAL {lv['label_counts'].get('SIGNAL', 0)}건 · methodology {method_version} · 출처: GenRank.com"
+    )
+    weeks = history.get(ck, {}).get("weeks", [])
+    series = history.get(ck, {}).get("series", {})
+    brand_rows = []
+    for it in lv["items"]:
+        dsp = item_display(it)
+        brand_rows.append(
+            f'<tr data-label="{e(it["label"])}">'
+            f'<td class="num">{it["rank"]}</td>'
+            f'<td><a href="{e(brand_href_from_category(it["slug"]))}">{e(it["name"])}</a> '
+            f'<a class="row-link" href="{e(it["public_url"])}" target="_blank" rel="noopener">GenRank.com</a></td>'
+            f'<td class="num">{e(dsp["prev_cur"])}</td><td class="num">{e(dsp["delta"])}</td>'
+            f'<td class="num">{e(dsp["score"])}</td><td class="num">{e(dsp["z"])}</td>'
+            f'<td class="num">{e(dsp["wilson"])}</td>'
+            f'<td><span class="{LABEL_CLASS.get(it["label"], "badge")}">{e(dsp["label"])}</span></td>'
+            f'<td class="reason">{e(dsp["reasons"])}</td></tr>'
+        )
+    jsonld = {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "url": canonical,
+        "name": title,
+        "description": description,
+        "inLanguage": "ko-KR",
+        "dateModified": generated_at,
+        "about": {"@type": "Thing", "name": f"GenRank.com {cat_name} 카테고리", "sameAs": cat_url},
+        "license": "https://opensource.org/licenses/MIT",
+        "citation": [cat_url, GENRANK_METHODOLOGY_URL],
+    }
+    head = subpage_head(title, description, canonical, jsonld)
+    return f"""{head}
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <div class="brand">
+      <a class="brand-name" href="../../" style="border-bottom:none">GenRank ShiftGuard</a>
+      <span class="brand-sub">카테고리별 주간 순위 변동 리포트</span>
+    </div>
+    <nav class="site-nav" aria-label="이동">
+      <a href="../../">전체 리포트</a>
+      <a href="{e(category_href_from_brand(ck))}">이 카테고리</a>
+      <a href="{e(cat_url)}" target="_blank" rel="noopener">GenRank.com 원본</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+  <section class="hero" aria-labelledby="page-title">
+    <p class="eyebrow">GenRank.com 공개 API v2 · <code>{e(ck)}</code> · 측정 주차 {e(week_start)} · methodology {e(method_version)}</p>
+    <h1 id="page-title">{e(cat_name)} — GenRank.com AI 추천 순위 주간 변동 판정</h1>
+    <p class="lead"><strong>{e(cat_name)}</strong>(<code>{e(ck)}</code>) 카테고리의 {e(week_start)} 측정 주차(직전 {e(prev_week)}) 상위 20위를 Wilson 95% 신뢰구간 + MAD Robust Z-score로 판정했습니다. 통합된 2개 카테고리 비교와 절제 실험은 <a href="../../">전체 리포트</a>에 있습니다.</p>
+    <dl class="meta-grid">
+      <div><dt>측정 주차 (week_start)</dt><dd><strong>{e(week_start)}</strong> (직전 {e(prev_week)})</dd></div>
+      <div><dt>methodology_version</dt><dd>{e(method_version)}</dd></div>
+      <div><dt>카테고리 key</dt><dd><code>{e(ck)}</code></dd></div>
+      <div><dt>정렬 브랜드 수</dt><dd>{c["category"].get("total_ranked_brands", "—")}개</dd></div>
+      <div><dt>유지 주차</dt><dd>{e(len(weeks))}주</dd></div>
+      <div><dt>데이터 출처</dt><dd><strong>출처: GenRank.com</strong></dd></div>
+    </dl>
+    <p class="disclaimer">{e(DISCLAIMER)} · <strong>{e(ATTRIBUTION)}</strong></p>
+    <p class="hero-links">
+      <a class="link-btn is-primary" href="{e(cat_url)}" target="_blank" rel="noopener">GenRank.com {e(cat_name)} 원본 페이지</a>
+      <a class="link-btn" href="../../">전체 리포트</a>
+    </p>
+  </section>
+
+  <section id="metrics" aria-labelledby="h-metrics">
+    <h2 id="h-metrics">1. 이 카테고리의 백테스트 지표</h2>
+    <div class="table-wrap">
+      <table>
+        <tbody>
+          <tr><th scope="row">이벤트(브랜드×전환)</th><td class="num">{cov["events_total"]:,}</td></tr>
+          <tr><th scope="row">기저선 경보 (|Δrank| ≥ 2)</th><td class="num">{cov["baseline_alarms"]:,} ({pct(cov["baseline_alarm_rate"])})</td></tr>
+          <tr><th scope="row">기저선 오경보율 (95% CI)</th><td class="num">{rate_stat(base["false_alarm_rate"])}</td></tr>
+          <tr><th scope="row">제안(기본) SIGNAL (라벨 보유 / 되돌림)</th><td class="num">{prop["signals_fired"]} ({prop["labeled_signals_fired"]} / {prop["fired_reversed"]})</td></tr>
+          <tr><th scope="row">제안(기본) 오경보율 (95% CI)</th><td class="num">{rate_stat(prop["false_alarm_rate"])}</td></tr>
+          <tr><th scope="row">제안(기본) 정밀도 (95% CI)</th><td class="num">{rate_stat(prop["precision"])}</td></tr>
+          <tr><th scope="row">제안(기본) 재현율 (95% CI)</th><td class="num">{rate_stat(prop["recall"])}</td></tr>
+          <tr><th scope="row">오경보 감소율 — 비율 기준</th><td class="num">{signed_pct(prop["false_alarm_reduction_relative"])}</td></tr>
+          <tr><th scope="row">경보(SIGNAL) 감소율</th><td class="num">{pct(prop["alarm_reduction_rate"])}</td></tr>
+          <tr><th scope="row">절제: MAD만 오경보율 (감소율)</th><td class="num">{rate_short(mad["false_alarm_rate"])} ({signed_pct(mad["false_alarm_reduction_relative"])})</td></tr>
+          <tr><th scope="row">제안(엄격) SIGNAL 수</th><td class="num">{strict["signals_fired"]}</td></tr>
+          <tr><th scope="row">주차별 Spearman ρ — 중앙값 (범위)</th><td class="num">{e(rho_text)}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">모든 비율에 95% Wilson 구간을 병기했습니다. 음수 감소율은 기저선보다 오경보율이 높아졌다는 뜻입니다. 데이터 출처: GenRank.com.</p>
+  </section>
+
+  <section id="brands" aria-labelledby="h-brands">
+    <h2 id="h-brands">2. {e(week_start)} 상위 20위 브랜드별 판정</h2>
+    <div class="table-wrap">
+      <table class="brand-table">
+        <thead><tr><th class="num">순위</th><th>브랜드 (개별 리포트 · GenRank.com)</th><th class="num">직전→현재</th><th class="num">Δ</th><th class="num">점수</th><th class="num">Robust Z</th><th class="num">Wilson 95% CI (자기)</th><th>판정</th><th>판정 사유</th></tr></thead>
+        <tbody>{''.join(brand_rows)}</tbody>
+      </table>
+    </div>
+    <p class="table-note">브랜드 이름은 이 사이트의 개별 11주 리포트로, 옆의 <code>GenRank.com</code> 링크는 GenRank.com 원본 브랜드 페이지로 연결됩니다. 측정 주차 {e(week_start)}, methodology_version {e(method_version)}.</p>
+  </section>
+
+  <section id="links" aria-labelledby="h-links">
+    <h2 id="h-links">3. GenRank.com 원본과 링크</h2>
+    <ul class="link-list">
+      <li>{e(cat_name)} GenRank.com 카테고리 페이지: <a href="{e(cat_url)}" target="_blank" rel="noopener">{e(cat_url)}</a></li>
+      <li>GenRank.com 방법론: <a href="{e(GENRANK_METHODOLOGY_URL)}" target="_blank" rel="noopener">{e(GENRANK_METHODOLOGY_URL)}</a></li>
+      <li>GenRank API v2 문서: <a href="{e(API_DOCS_URL)}" target="_blank" rel="noopener">{e(API_DOCS_URL)}</a></li>
+      <li>전체 리포트: <a href="../../">{e(SITE_URL)}</a></li>
+    </ul>
+  </section>
+</main>
+{subpage_footer(generated_at, week_start, method_version)}"""
+
+
+def count_unittests() -> int:
+    """Number of unittest test functions in shiftguard_core/test_*.py."""
+    total = 0
+    for path in sorted(glob.glob(str(ROOT / "shiftguard_core" / "test_*.py"))):
+        text = Path(path).read_text(encoding="utf-8")
+        total += text.count("def test_")
+    return total
+
+
 def build_html(d: dict, history: dict, data_out: dict) -> str:
     generated_at = d["generated_at"]
     week_start = data_out["meta"]["week_start"]
@@ -473,6 +944,9 @@ def build_html(d: dict, history: dict, data_out: dict) -> str:
     shopping = d["categories"]["software-ecommerce-shopping"]
     pooled = d["pooled"]
     cov = pooled["coverage"]
+    n_category_pages = len(CATEGORY_ORDER)
+    n_brand_pages = sum(len(d["categories"][ck]["latest_edition_view"]["items"]) for ck in CATEGORY_ORDER)
+    n_tests = count_unittests()
 
     # ---- Summary KPI numbers (all from JSON) ----
     pb = pooled["metrics"]["baseline_delta2"]
@@ -602,6 +1076,7 @@ def build_html(d: dict, history: dict, data_out: dict) -> str:
                 sepbit = "분리 확인" if sep is True else ("구간 중첩" if sep is False else "비교 구간 없음 → abstain 발화")
                 parts.append(
                     f'<a href="{e(it["public_url"])}" target="_blank" rel="noopener">{e(it["name"])}</a> '
+                    f'<a class="row-link" href="{e(brand_href(it.get("slug", "")))}">11주 리포트</a> '
                     f'{it["rank"]}위 ({it["previous_rank"]}→{it["rank"]}, Δ{it["delta_rank"]:+d}, '
                     f'{e(zbit)}; {e(wbit)}; {e(sepbit)})'
                 )
@@ -636,7 +1111,8 @@ def build_html(d: dict, history: dict, data_out: dict) -> str:
             f'<div class="table-wrap brand-panel" data-cat-panel="{e(ck)}" data-cat-name="{e(c["category"]["name"])}">'
             f'<p class="table-caption">표 3-{ai_letter}. {e(c["category"]["name"])} '
             f'(<code>{e(ck)}</code>) — {e(lv["week_start"])} 기준 상위 {lv["rows"]}위 · '
-            f'<a href="{e(c["category"]["public_url"])}" target="_blank" rel="noopener">GenRank.com 원본 페이지</a></p>'
+            f'<a href="{e(c["category"]["public_url"])}" target="_blank" rel="noopener">GenRank.com 원본 페이지</a> · '
+            f'<a href="{e(category_href(ck))}">{e(c["category"]["name"])} 카테고리 리포트</a></p>'
             '<table class="brand-table">'
             "<thead><tr>"
             '<th class="num">순위</th><th>11주 순위 추이</th><th>브랜드</th>'
@@ -878,6 +1354,9 @@ def build_html(d: dict, history: dict, data_out: dict) -> str:
     }
     jsonld_text = json.dumps(jsonld, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
+    # ---- First-screen "this week" block (built from the real latest edition) ----
+    this_week_html = build_this_week_html(d, week_start, previous_week, method_version)
+
     html_doc = f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -918,6 +1397,7 @@ def build_html(d: dict, history: dict, data_out: dict) -> str:
       <span class="brand-sub">주간 순위 변동 Signal / Noise 판별 리포트</span>
     </div>
     <nav class="site-nav" aria-label="섹션">
+      <a href="#this-week">이번 주</a>
       <a href="#genrank">GenRank.com</a>
       <a href="#summary">요약</a>
       <a href="#methods">방법 비교</a>
@@ -952,6 +1432,8 @@ def build_html(d: dict, history: dict, data_out: dict) -> str:
     </p>
     <p id="app-status" class="app-status" role="status" aria-live="polite" hidden></p>
   </section>
+
+{this_week_html}
 
   <section id="genrank" aria-labelledby="h-genrank">
     <h2 id="h-genrank">0. GenRank.com이 측정하는 것 — 이 리포트의 데이터 연결</h2>
@@ -1194,7 +1676,10 @@ def build_html(d: dict, history: dict, data_out: dict) -> str:
           <tr><th scope="row">재현</th><td>번들 스냅샷 8개(<code>data/snapshots/</code>)만으로 오프라인 백테스트 재실행 가능(네트워크 0회). Python 3 표준 라이브러리만 사용, 난수 없음</td></tr>
           <tr><th scope="row">캐시</th><td>웜 캐시 적중률 100% (통합 6/6, 카테고리별 3/3) · 빈 캐시 스냅샷 재현 100% (6/6)</td></tr>
           <tr><th scope="row">실행 시간</th><td>통합 계산 중앙값 {pooled["timing"]["median_seconds"] * 1000:.2f} ms ({pooled["timing"]["min_seconds"] * 1000:.2f}–{pooled["timing"]["max_seconds"] * 1000:.2f} ms, {pooled["timing"]["runs"]}회 반복) · 치과 {dental["timing"]["median_seconds"] * 1000:.2f} ms · 쇼핑 앱 {shopping["timing"]["median_seconds"] * 1000:.2f} ms</td></tr>
-          <tr><th scope="row">단위 테스트</th><td><code>unittest</code> 51건(기존 38 + 다중 카테고리 13) 통과</td></tr>
+          <tr><th scope="row">빈 결과 · 느린 응답 · 오류 안내</th><td>웹: <code>data.json</code> 로드 8초 타임아웃(<code>AbortController</code>) 또는 실패 시 안내 배너와 <code>다시 불러오기</code> 버튼을 띄우고 미리 렌더링된 정적 표를 유지. 브랜드 검색 0건이면 "조건에 맞는 브랜드가 없습니다." 행 표시. WPF: 시작 시 <code>불러오는 중…</code> → 실패 시 <code>오류: …</code> 상태 표시, 오프라인 모드에서는 캐시에 없으면 오류 문구 안내</td></tr>
+          <tr><th scope="row">새 측정 주 갱신</th><td><code>python3 -m shiftguard_core.refresh --if-new</code>가 <code>/rankings?limit=1</code>로 최신 측정 주차를 확인해 새 주면 4개 스냅샷을 강제로 다시 받아 <code>data/snapshots/</code>·<code>selection*.json</code>을 갱신. GitHub Actions <code>weekly-refresh.yml</code>(매주 일요일 15:10 UTC = 월요일 00:10 KST)이 자동 실행하고 README·문서를 다시 생성. WPF 앱은 시작 시 캐시 주차가 이번 주보다 이전이면 <code>/rankings</code>를 강제로 다시 읽습니다</td></tr>
+          <tr><th scope="row">브랜드 · 카테고리 개별 주소</th><td>브랜드마다 <code>/b/&lt;slug&gt;/</code>, 카테고리마다 <code>/c/&lt;key&gt;/</code> 정적 페이지({n_brand_pages}개 브랜드 + {n_category_pages}개 카테고리) — 각 페이지에 고유 <code>&lt;title&gt;</code>·<code>meta description</code>·<code>canonical</code>·<code>og:image</code>·JSON-LD·GenRank.com 원본 링크·측정 주차 표시</td></tr>
+          <tr><th scope="row">단위 테스트</th><td><code>unittest</code> {n_tests}건 통과 (기존 38 + 다중 카테고리 13 + 주간 갱신 로직)</td></tr>
           <tr><th scope="row">보안</th><td>API 키는 환경변수 <code>GENRANK_API_KEY</code>로만 읽고 저장·출력하지 않음. 이 페이지와 <code>data.json</code>에는 키·개인정보가 없음</td></tr>
           <tr><th scope="row">역할 분담</th><td>Python 백테스트·통계 엔진(<code>shiftguard_core/</code>) + Windows .NET 8 WPF 앱(<code>wpf-app/</code>, <code>Channel&lt;T&gt;</code> Producer-Consumer) + 이 정적 웹 데모(<code>docs/</code>)</td></tr>
         </tbody>
@@ -1242,6 +1727,8 @@ def build_html(d: dict, history: dict, data_out: dict) -> str:
       <li>공모전 안내: <a href="{e(GENRANK_CONTEST_URL)}" target="_blank" rel="noopener">{e(GENRANK_CONTEST_URL)}</a></li>
       <li>시연 영상 (YouTube): <a href="{e(YOUTUBE_URL)}" target="_blank" rel="noopener">{e(YOUTUBE_URL)}</a></li>
       <li>소스 저장소: <a href="{e(REPO_URL)}" target="_blank" rel="noopener">{e(REPO_URL)}</a></li>
+      <li>브랜드별 11주 리포트 (예): <a href="{e(brand_href("머스트잇-mustit"))}">/b/머스트잇-mustit/</a> · <a href="{e(brand_href("쿠팡"))}">/b/쿠팡/</a> — 상위 20위 40개 브랜드 각각</li>
+      <li>카테고리별 리포트: <a href="{e(category_href("services-health-dental"))}">/c/services-health-dental/</a> · <a href="{e(category_href("software-ecommerce-shopping"))}">/c/software-ecommerce-shopping/</a></li>
     </ul>
     <p class="table-note">브랜드명 링크는 스냅샷의 브랜드 slug로 만든 GenRank.com 브랜드 페이지(<code>https://www.genrank.com/ko-kr/e/&lt;slug&gt;</code>)입니다. 측정 주차 {e(week_start)}, methodology_version {e(method_version)}.</p>
   </section>
@@ -1278,16 +1765,49 @@ def main() -> None:
     (DOCS_DIR / "robots.txt").write_text(
         "User-agent: *\nAllow: /\n\nSitemap: " + SITE_URL + "sitemap.xml\n", encoding="utf-8"
     )
+
+    # ---- Per-category and per-brand static pages (own title/description/canonical/og:image) ----
+    for sub in (BRAND_DIR, CATEGORY_DIR):
+        target = DOCS_DIR / sub
+        if target.exists():
+            shutil.rmtree(target)
+    generated_at = report["generated_at"]
+    brand_count = 0
+    sitemap_urls = [SITE_URL]
+    for ck in CATEGORY_ORDER:
+        c = report["categories"][ck]
+        cat_dir = DOCS_DIR / CATEGORY_DIR / ck
+        cat_dir.mkdir(parents=True, exist_ok=True)
+        (cat_dir / "index.html").write_text(
+            build_category_page_html(report, ck, history, generated_at), encoding="utf-8"
+        )
+        sitemap_urls.append(SITE_URL + CATEGORY_DIR + "/" + quote(ck, safe="") + "/")
+        weeks = history.get(ck, {}).get("weeks", [])
+        series = history.get(ck, {}).get("series", {})
+        for item in c["latest_edition_view"]["items"]:
+            slug = item["slug"]
+            brand_dir = DOCS_DIR / BRAND_DIR / slug
+            brand_dir.mkdir(parents=True, exist_ok=True)
+            (brand_dir / "index.html").write_text(
+                build_brand_page_html(report, ck, item, weeks, series, generated_at), encoding="utf-8"
+            )
+            sitemap_urls.append(SITE_URL + BRAND_DIR + "/" + quote(slug, safe="") + "/")
+            brand_count += 1
+
     lastmod = str(report.get("generated_at", ""))[:10] or "2026-12-28"
+    sitemap_entries = "".join(
+        "  <url>\n"
+        f"    <loc>{html.escape(u, quote=True)}</loc>\n"
+        f"    <lastmod>{lastmod}</lastmod>\n"
+        "    <changefreq>weekly</changefreq>\n"
+        f"    <priority>{'0.9' if u == SITE_URL else ('0.7' if '/c/' in u else '0.6')}</priority>\n"
+        "  </url>\n"
+        for u in sitemap_urls
+    )
     (DOCS_DIR / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        "  <url>\n"
-        f"    <loc>{SITE_URL}</loc>\n"
-        f"    <lastmod>{lastmod}</lastmod>\n"
-        "    <changefreq>weekly</changefreq>\n"
-        "    <priority>0.9</priority>\n"
-        "  </url>\n"
+        f"{sitemap_entries}"
         "</urlset>\n",
         encoding="utf-8",
     )
@@ -1296,7 +1816,8 @@ def main() -> None:
     print(f"wrote {DOCS_DIR / '.nojekyll'}")
     print(f"wrote {DOCS_DIR / 'favicon.svg'}")
     print(f"wrote {DOCS_DIR / 'robots.txt'}")
-    print(f"wrote {DOCS_DIR / 'sitemap.xml'}")
+    print(f"wrote {DOCS_DIR / 'sitemap.xml'} ({len(sitemap_urls)} URLs)")
+    print(f"wrote {len(CATEGORY_ORDER)} category pages + {brand_count} brand pages")
 
 
 if __name__ == "__main__":
